@@ -45,3 +45,7 @@ Common findings:
   handler.
 - Component defined inside a component: move it to module level.
 - File over 600 lines: move a component, hook or helper into its own file.
+
+## App architecture
+
+- Use Lovable Cloud with TanStack Start server functions and row-level access rules for shared app data, so customer, driver, and admin permissions stay enforced by the backend.
