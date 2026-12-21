@@ -187,15 +187,18 @@ export type Database = {
       }
       onboarding_settings: {
         Row: {
+          delivery_fee: number
           id: boolean
           initial_admin_email: string
         }
         ComputedFields: never
         Insert: {
+          delivery_fee?: number
           id?: boolean
           initial_admin_email: string
         }
         Update: {
+          delivery_fee?: number
           id?: boolean
           initial_admin_email?: string
         }
@@ -260,6 +263,7 @@ export type Database = {
           customer_id: string
           customer_received_at: string | null
           delivery_address: string | null
+          delivery_fee: number
           delivery_instructions: string
           fulfillment: Database["public"]["Enums"]["fulfillment_method"]
           id: string
@@ -278,6 +282,7 @@ export type Database = {
           customer_id: string
           customer_received_at?: string | null
           delivery_address?: string | null
+          delivery_fee?: number
           delivery_instructions?: string
           fulfillment: Database["public"]["Enums"]["fulfillment_method"]
           id?: string
@@ -295,6 +300,7 @@ export type Database = {
           customer_id?: string
           customer_received_at?: string | null
           delivery_address?: string | null
+          delivery_fee?: number
           delivery_instructions?: string
           fulfillment?: Database["public"]["Enums"]["fulfillment_method"]
           id?: string

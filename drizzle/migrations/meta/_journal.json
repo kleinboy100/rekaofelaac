@@ -8,6 +8,27 @@
       "when": 1797839718961,
       "tag": "0000_rekaofela_ordering_core",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1797870300347,
+      "tag": "0001_rekaofela_flat_delivery_fee",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797870335530,
+      "tag": "0002_rekaofela_public_menu_images",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1797870550771,
+      "tag": "0003_rekaofela_profile_contact_details",
+      "breakpoints": true
     }
   ]
 }

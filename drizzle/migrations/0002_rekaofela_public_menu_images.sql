@@ -1,0 +1,1 @@
+CREATE POLICY "Visitors can read restaurant menu pictures" ON storage.objects FOR SELECT TO anon USING (bucket_id = 'rekaofela-menu');
