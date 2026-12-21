@@ -63,15 +63,6 @@ export function RekaofelaAppView({ app }: { app: ReKaofelaControllerModel }) {
       </div>}
 
       {panel === "customer" && <main id="home" className="customer-view">
-        <section className="welcome-row">
-          <div>
-            <p className="eyebrow">ABOUT REKAOFELA</p>
-            <h1>We are <em>together.</em></h1>
-            <p className="welcome-subtitle">Our aim is to create an ambience that keeps customers coming back for more. Our service embodies the meaning of Re Kaofele, translated as “We are together.”</p>
-          </div>
-          <div className="service-note"><span className="open-indicator" /><div><strong>Here for your next meal</strong><span>Delivery & collection</span></div></div>
-        </section>
-
         <button type="button" className="reservation-banner" onClick={() => setModal("reservation")}>
           <span className="reservation-icon"><CalendarDays size={23} /></span>
           <span className="reservation-copy"><strong>Book a table</strong><small>Plan a visit with friends and family</small></span>
