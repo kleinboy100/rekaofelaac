@@ -1,7 +1,7 @@
 import { LovableMark } from "@lovable.dev/cloud-auth-js/react";
 import {
   ArrowRight, Bike, CalendarDays, Check, ChefHat, ChevronRight, CircleDollarSign, Clock3,
-  Leaf, LogOut, Minus, PackageCheck, Plus, Search, ShieldCheck, ShoppingBag, ShoppingCart,
+  LogOut, Minus, PackageCheck, Plus, Search, ShieldCheck, ShoppingBag, ShoppingCart,
   Truck, UserRound, UtensilsCrossed, X,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -13,6 +13,7 @@ import { AdminPanel, CustomerOrderCard, DriverPanel, GoogleMark } from "@/compon
 import { money, roleName } from "@/components/rekaofela-model";
 import type { ReKaofelaControllerModel } from "@/components/rekaofela-controller";
 import { OrderAlerts } from "@/components/rekaofela-order-alerts";
+import { FeaturedMeals } from "@/components/rekaofela-featured-meals";
 
 export function RekaofelaAppView({ app }: { app: ReKaofelaControllerModel }) {
   const {
@@ -28,7 +29,6 @@ export function RekaofelaAppView({ app }: { app: ReKaofelaControllerModel }) {
     addCategory, editCategoryName, removeCategory, removeMealPicture, updateReservationStatus,
     chooseOperatorPanel,
   } = app;
-  const featuredMeal = meals.find((meal) => meal.is_featured && meal.is_available);
   return (
     <div className="rekaofela-app">
       <header className="site-header">
@@ -77,17 +77,7 @@ export function RekaofelaAppView({ app }: { app: ReKaofelaControllerModel }) {
           <button type="button" className={fulfillment === "collection" ? "fulfillment-option is-selected" : "fulfillment-option"} onClick={() => setFulfillment("collection")}><ShoppingBag size={16} />Collection</button>
         </section>
 
-        {featuredMeal && <section className="featured-card">
-          <div className="featured-pattern" aria-hidden="true"><span /><span /><span /><span /></div>
-          <div className="featured-content">
-            <span className="featured-label"><Leaf size={13} /> FROM OUR MENU</span>
-            <p className="featured-kicker">A little something for the table</p>
-            <h2>{featuredMeal.name}</h2>
-            {featuredMeal.description && <p className="featured-description">{featuredMeal.description}</p>}
-            <div className="featured-bottom"><strong>{money(featuredMeal.price)}</strong><Button className="featured-action" onClick={() => { setCart((items) => ({ ...items, [featuredMeal.id]: (items[featuredMeal.id] ?? 0) + 1 })); setNotice(`${featuredMeal.name} added to your cart.`); }}>Add to cart <ArrowRight size={15} /></Button></div>
-          </div>
-          <span className="featured-sun" aria-hidden="true">R</span>
-        </section>}
+        <FeaturedMeals meals={meals} onAdd={(meal) => { setCart((items) => ({ ...items, [meal.id]: (items[meal.id] ?? 0) + 1 })); setNotice(`${meal.name} added to your cart.`); }} />
 
         <section className="menu-toolbar" aria-label="Menu categories and search">
           <div className="category-strip">
