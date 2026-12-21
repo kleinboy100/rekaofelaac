@@ -1,6 +1,6 @@
 import type { ChangeEvent, FormEvent } from "react";
 import {
-  Activity, ArrowDownRight, ArrowRight, Bike, CalendarDays, Check, ChefHat, ChevronRight,
+  Activity, ArrowDownRight, ArrowRight, Bike, CalendarDays, Check, ChefHat,
   CircleDollarSign, Clock3, Copy, ImagePlus, LayoutDashboard, LockKeyhole, MapPin, PackageCheck,
   Pencil, Phone, Plus, ShieldCheck, ShoppingBag, Trash2, Truck, UserPlus, UtensilsCrossed, X,
 } from "lucide-react";

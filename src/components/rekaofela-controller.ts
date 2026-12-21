@@ -8,7 +8,7 @@ import { calculateCartSummary, calculateCheckoutTotalCents } from "@/lib/orderin
 import { fetchOrderingRecords } from "@/components/rekaofela-order-data";
 import { useRekaofelaMenuManagement } from "@/components/rekaofela-menu-management";
 import {
-  bytesToBase64Url, errorMessage, formText, hashToken,
+  bytesToBase64Url, errorMessage, formText, hashToken, orderLabel,
   type AdminTab, type AuthMode, type Category, type Meal, type Modal,
   type Order, type Panel, type Person, type ProfileRow, type Reservation, type Role,
 } from "@/components/rekaofela-model";
@@ -400,7 +400,7 @@ export function useRekaofelaController() {
 
   const refreshAfterOperation = useCallback(async () => {
     await refreshMenu();
-    if (person) await refreshOperationalData(person.role);
+    if (person?.role) await refreshOperationalData(person.role);
   }, [person?.role, refreshMenu, refreshOperationalData]);
 
   const menuManagement = useRekaofelaMenuManagement({
@@ -489,14 +489,13 @@ export function useRekaofelaController() {
 
   const isOperator = person?.role === "admin" || person?.role === "driver";
   return {
-    categories, meals, person, cart, cartSummary, cartTotalCents, mealById, categoryId, setCategoryId,
+    categories, meals, person, cart, setCart, cartSummary, cartTotalCents, mealById, categoryId, setCategoryId,
     search, setSearch, visibleMeals, fulfillment, setFulfillment, panel, setPanel, adminTab, setAdminTab,
     modal, setModal, authMode, setAuthMode, busy, notice, error, setNotice, setError, loadingMenu,
-    customerOrders, orders, drivers, reservations, profileDraft, setProfileDraft, mealDraft, setMealDraft,
-    editingMeal, setEditingMeal, categoryDraft, setCategoryDraft, inviteDraft, setInviteDraft,
+    customerOrders, orders, drivers, reservations, profileDraft, setProfileDraft, inviteDraft, setInviteDraft,
     inviteLink, isOperator, driverInviteToken, handleAccountSubmit, handleCheckout, handleReservation,
     handleProfileSave, handleInitialAdminClaim, handleSignOut, handleSocialLogin, inviteDriver,
-    copyInvite, updateOrderStatus, assignDriver, addMenuItem, saveMenuItem, removeMenuItem,
+    copyInvite, updateOrderStatus, assignDriver,
     ...menuManagement, updateReservationStatus, chooseOperatorPanel,
   };
 }

@@ -15,7 +15,7 @@ import type { ReKaofelaControllerModel } from "@/components/rekaofela-controller
 
 export function RekaofelaAppView({ app }: { app: ReKaofelaControllerModel }) {
   const {
-    categories, meals, person, cart, cartSummary, cartTotalCents, mealById, categoryId,
+    categories, meals, person, cart, setCart, cartSummary, cartTotalCents, mealById, categoryId,
     setCategoryId, search, setSearch, visibleMeals, fulfillment, setFulfillment, panel,
     setPanel, adminTab, setAdminTab, modal, setModal, authMode, setAuthMode, busy, notice,
     error, setNotice, setError, loadingMenu, customerOrders, orders, drivers, reservations,
