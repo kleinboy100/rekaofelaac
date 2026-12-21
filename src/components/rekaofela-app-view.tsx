@@ -27,6 +27,7 @@ export function RekaofelaAppView({ app }: { app: ReKaofelaControllerModel }) {
     addCategory, editCategoryName, removeCategory, removeMealPicture, updateReservationStatus,
     chooseOperatorPanel,
   } = app;
+  const featuredMeal = meals.find((meal) => meal.is_featured && meal.is_available);
   return (
     <div className="rekaofela-app">
       <header className="site-header">
@@ -74,17 +75,17 @@ export function RekaofelaAppView({ app }: { app: ReKaofelaControllerModel }) {
           <button type="button" className={fulfillment === "collection" ? "fulfillment-option is-selected" : "fulfillment-option"} onClick={() => setFulfillment("collection")}><ShoppingBag size={16} />Collection</button>
         </section>
 
-        <section className="featured-card">
+        {featuredMeal && <section className="featured-card">
           <div className="featured-pattern" aria-hidden="true"><span /><span /><span /><span /></div>
           <div className="featured-content">
             <span className="featured-label"><Leaf size={13} /> FROM OUR MENU</span>
             <p className="featured-kicker">A little something for the table</p>
-            <h2>Platter for Two</h2>
-            <p className="featured-description">Double Beef Chuck, Boerewors, 2 Drumsticks and any 2 sides.</p>
-            <div className="featured-bottom"><strong>{money(356.9)}</strong><Button className="featured-action" onClick={() => { setCart((items) => ({ ...items, "20000000-0000-4000-8000-000000000001": (items["20000000-0000-4000-8000-000000000001"] ?? 0) + 1 })); setNotice("Platter for Two added to your cart."); }}>Add platter <ArrowRight size={15} /></Button></div>
+            <h2>{featuredMeal.name}</h2>
+            {featuredMeal.description && <p className="featured-description">{featuredMeal.description}</p>}
+            <div className="featured-bottom"><strong>{money(featuredMeal.price)}</strong><Button className="featured-action" onClick={() => { setCart((items) => ({ ...items, [featuredMeal.id]: (items[featuredMeal.id] ?? 0) + 1 })); setNotice(`${featuredMeal.name} added to your cart.`); }}>Add to cart <ArrowRight size={15} /></Button></div>
           </div>
           <span className="featured-sun" aria-hidden="true">R</span>
-        </section>
+        </section>}
 
         <section className="menu-toolbar" aria-label="Menu categories and search">
           <div className="category-strip">
@@ -95,10 +96,10 @@ export function RekaofelaAppView({ app }: { app: ReKaofelaControllerModel }) {
         </section>
 
         <section id="menu" className="menu-section">
-          <div className="section-heading"><div><p className="eyebrow">Made for sharing</p><h2>{categoryId === "all" ? "The menu" : categories.find((category) => category.id === categoryId)?.name}</h2></div><span className="menu-count">{visibleMeals.length} dishes</span></div>
-          {loadingMenu ? <div className="menu-empty"><span className="loader-dot" />Preparing the menu…</div> : visibleMeals.length === 0 ? <div className="menu-empty"><UtensilsCrossed /><strong>No dishes found</strong><span>Try a different search or category.</span></div> : <div className="meal-grid">{visibleMeals.map((meal) => <article className="meal-card" key={meal.id}>
+          <div className="section-heading"><div><p className="eyebrow">Made for sharing</p><h2>{categoryId === "all" ? "The menu" : categories.find((category) => category.id === categoryId)?.name}</h2></div><span className="menu-count">{visibleMeals.length} items</span></div>
+          {loadingMenu ? <div className="menu-empty"><span className="loader-dot" />Preparing the menu…</div> : visibleMeals.length === 0 ? <div className="menu-empty"><UtensilsCrossed /><strong>Nothing found</strong><span>Try a different search or category.</span></div> : <div className="meal-grid">{visibleMeals.map((meal) => <article className="meal-card" key={meal.id}>
             {meal.image_url ? <img className="meal-photo" src={meal.image_url} alt={meal.name} loading="lazy" width="160" height="132" /> : <div className="meal-symbol" aria-hidden="true"><UtensilsCrossed size={24} /><span>REKAOFELA</span></div>}
-            <div className="meal-copy"><div className="meal-card-top"><span className="meal-category-name">{categories.find((category) => category.id === meal.category_id)?.name}</span>{meal.is_featured && <span className="featured-tag">House favourite</span>}</div><h3>{meal.name}</h3><p className="meal-description">{meal.description || "Prepared fresh when you order."}</p><div className="meal-card-bottom"><strong>{money(meal.price)}</strong><Button size="sm" className="add-button" aria-label={`Add ${meal.name}`} onClick={() => { setCart((items) => ({ ...items, [meal.id]: (items[meal.id] ?? 0) + 1 })); setNotice(`${meal.name} added to your cart.`); }}><Plus size={15} />Add</Button></div></div>
+            <div className="meal-copy"><div className="meal-card-top"><span className="meal-category-name">{categories.find((category) => category.id === meal.category_id)?.name}</span>{meal.is_featured && <span className="featured-tag">House favourite</span>}</div><h3>{meal.name}</h3>{meal.description && <p className="meal-description">{meal.description}</p>}<div className="meal-card-bottom"><strong>{money(meal.price)}</strong><Button size="sm" className="add-button" aria-label={`Add ${meal.name}`} onClick={() => { setCart((items) => ({ ...items, [meal.id]: (items[meal.id] ?? 0) + 1 })); setNotice(`${meal.name} added to your cart.`); }}><Plus size={15} />Add</Button></div></div>
           </article>)}</div>}
         </section>
 
