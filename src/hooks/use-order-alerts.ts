@@ -65,12 +65,15 @@ export function useOrderAlerts(personId: string | undefined) {
   }, [personId, refreshAlerts, invalidateRequests]);
 
   const alarmKind = alerts.some((alert) => alert.kind === "new") ? "new" : "update";
+  const activeAlert = alerts.find((alert) => alert.kind === alarmKind);
+  const alarmStatus = activeAlert?.order_status ?? "pending";
+  const alarmId = activeAlert?.id;
   const hasAlerts = alerts.length > 0;
   useEffect(() => {
     const context = audio.current;
     if (!soundEnabled || !hasAlerts || !context) return;
-    return startOrderAlarm(context, alarmKind);
-  }, [soundEnabled, hasAlerts, alarmKind]);
+    return startOrderAlarm(context, alarmKind, alarmStatus);
+  }, [soundEnabled, hasAlerts, alarmKind, alarmStatus, alarmId]);
 
   async function enableSound() {
     try {
@@ -93,7 +96,7 @@ export function useOrderAlerts(personId: string | undefined) {
     const context = audio.current;
     if (!context || context.state !== "running" || hasAlerts) return;
     const stop = startOrderAlarm(context, "new");
-    window.setTimeout(stop, 800);
+    window.setTimeout(stop, 4500);
   }
 
   async function attendAlert(id: string) {
