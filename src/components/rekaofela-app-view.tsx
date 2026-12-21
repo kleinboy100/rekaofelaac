@@ -101,6 +101,7 @@ export function RekaofelaAppView({ app }: { app: ReKaofelaControllerModel }) {
       </main>}
 
       {panel === "admin" && person?.role === "admin" && <AdminPanel
+        canManageStaff={app.canManageStaff} onAssignStaff={app.assignStaffRole} busy={busy}
         activeTab={adminTab} setActiveTab={setAdminTab} orders={orders} drivers={drivers} categories={categories} meals={meals} reservations={reservations}
         mealDraft={mealDraft} setMealDraft={setMealDraft} editingMeal={editingMeal} setEditingMeal={setEditingMeal}
         categoryDraft={categoryDraft} setCategoryDraft={setCategoryDraft} inviteDraft={inviteDraft} setInviteDraft={setInviteDraft} inviteLink={inviteLink}
@@ -114,8 +115,6 @@ export function RekaofelaAppView({ app }: { app: ReKaofelaControllerModel }) {
       {panel === "driver" && person?.role === "driver" && <DriverPanel orders={orders} onStatus={updateOrderStatus} driverName={person.displayName} />}
 
       {isOperator && <nav className="operator-tabs" aria-label="Workspace"><button type="button" className={panel === "customer" ? "operator-tab selected" : "operator-tab"} onClick={() => setPanel("customer")}><ShoppingBag size={16} />Customer</button>{person?.role === "driver" && <button type="button" className={panel === "driver" ? "operator-tab selected" : "operator-tab"} onClick={() => chooseOperatorPanel("driver")}><Bike size={16} />Delivery route</button>}{person?.role === "admin" && <button type="button" className={panel === "admin" ? "operator-tab selected" : "operator-tab"} onClick={() => chooseOperatorPanel("admin")}><ShieldCheck size={16} />Kitchen & admin</button>}</nav>}
-
-      {!person && <div className="admin-claim-card"><span><ShieldCheck size={17} /></span><div><strong>Kitchen administrator?</strong><small>The approved first administrator can claim access after confirming their email.</small></div><Button variant="outline" size="sm" onClick={() => setModal("account")}>Sign in to continue</Button></div>}
 
       <footer className="site-footer"><div className="footer-brand"><img src={logoAsset.url} alt="" width="32" height="32" /><span>Rekaofela African Cuisine</span></div><span>Good food brings us together.</span><button type="button" onClick={() => setModal("reservation")}><CalendarDays size={14} /> Table reservations</button></footer>
 

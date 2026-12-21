@@ -519,6 +519,13 @@ export type Database = {
         Args: { p_driver_id: string; p_order_id: string }
         Returns: boolean
       }
+      assign_staff_role: {
+        Args: {
+          p_email: string
+          p_role: Database["public"]["Enums"]["app_role"]
+        }
+        Returns: boolean
+      }
       claim_initial_admin: {
         Args: Record<PropertyKey, never>
         Returns: boolean
@@ -545,6 +552,7 @@ export type Database = {
         }
         Returns: boolean
       }
+      is_staff_manager: { Args: Record<PropertyKey, never>; Returns: boolean }
       redeem_driver_invite: { Args: { p_token_hash: string }; Returns: boolean }
       transition_order: {
         Args: {

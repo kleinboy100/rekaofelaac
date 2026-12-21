@@ -57,6 +57,13 @@
       "when": 1797879284045,
       "tag": "0007_rekaofela_live_order_alerts",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1797881894837,
+      "tag": "0008_mozk_only_staff_assignments",
+      "breakpoints": true
     }
   ]
 }

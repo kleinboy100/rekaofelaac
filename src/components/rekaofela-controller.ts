@@ -11,7 +11,7 @@ import { fetchOrderingRecords } from "@/components/rekaofela-order-data";
 import { useRekaofelaMenuManagement } from "@/components/rekaofela-menu-management";
 import { useOrderAlerts } from "@/hooks/use-order-alerts";
 import {
-  bytesToBase64Url, errorMessage, formText, hashToken, orderLabel,
+  bytesToBase64Url, canOpenWorkspace, errorMessage, formText, hashToken, orderLabel,
   type AdminTab, type AuthMode, type Category, type Meal, type Modal,
   type Order, type Panel, type Person, type ProfileRow, type Reservation, type Role,
 } from "@/components/rekaofela-model";
@@ -24,6 +24,7 @@ export function useRekaofelaController() {
   const [categories, setCategories] = useState<Category[]>([]);
   const [meals, setMeals] = useState<Meal[]>([]);
   const [person, setPerson] = useState<Person | null>(null);
+  const [canManageStaff, setCanManageStaff] = useState(false);
   const orderAlerts = useOrderAlerts(person?.id);
   const [cart, setCart] = useState<Record<string, number>>({});
   const [categoryId, setCategoryId] = useState("all");
@@ -93,17 +94,22 @@ export function useRekaofelaController() {
     const { data, error: userError } = await supabase.auth.getUser();
     if (userError || !data.user) {
       setPerson(null);
+      setCanManageStaff(false);
       return;
     }
-    const [roleResult, profileResult] = await Promise.all([
+    const [roleResult, profileResult, managerResult] = await Promise.all([
       supabase.from("user_roles").select("role").eq("user_id", data.user.id).maybeSingle(),
       supabase.from("profiles").select("*").eq("id", data.user.id).maybeSingle(),
+      supabase.rpc("is_staff_manager"),
     ]);
     if (roleResult.error || profileResult.error) {
+      setPerson(null);
+      setCanManageStaff(false);
       setError("Your account details could not load. Please sign out and back in.");
       return;
     }
     const profile = profileResult.data;
+    setCanManageStaff(!managerResult.error && managerResult.data === true);
     setPerson({
       id: data.user.id,
       email: data.user.email ?? "",
@@ -137,6 +143,8 @@ export function useRekaofelaController() {
     const { data } = supabase.auth.onAuthStateChange((event) => {
       if (event === "SIGNED_OUT") {
         setPerson(null);
+        setCanManageStaff(false);
+        setPanel("customer");
         setCustomerOrders([]);
         setOrders([]);
         setDrivers([]);
@@ -161,6 +169,14 @@ export function useRekaofelaController() {
 
   const personId = person?.id;
   const personRole = person?.role;
+  useEffect(() => {
+    if (!canOpenWorkspace(personRole, panel)) setPanel("customer");
+  }, [personRole, panel]);
+  useEffect(() => {
+    const refresh = () => { void refreshPerson(); };
+    window.addEventListener("focus", refresh);
+    return () => window.removeEventListener("focus", refresh);
+  }, [refreshPerson]);
   useEffect(() => {
     if (personRole) void refreshOperationalData(personRole);
   }, [personId, personRole, refreshOperationalData]);
@@ -441,7 +457,7 @@ export function useRekaofelaController() {
 
   async function inviteDriver(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!person || person.role !== "admin") return;
+    if (!person || !canManageStaff) return;
     beginOperation();
     setBusy(true);
     const randomBytes = crypto.getRandomValues(new Uint8Array(32));
@@ -471,6 +487,27 @@ export function useRekaofelaController() {
     }
   }
 
+  async function assignStaffRole(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!canManageStaff) return;
+    const form = event.currentTarget;
+    const values = new FormData(form);
+    const role = formText(values, "staffRole");
+    if (role !== "admin" && role !== "driver" && role !== "customer") return;
+    beginOperation();
+    setBusy(true);
+    const { error: assignmentError } = await supabase.rpc("assign_staff_role", {
+      p_email: formText(values, "staffEmail").trim(), p_role: role,
+    });
+    if (assignmentError) setError(assignmentError.message);
+    else {
+      form.reset();
+      setNotice("Staff access updated. Ask the person to refresh their app to see their assigned workspace.");
+      await refreshOperationalData("admin");
+    }
+    setBusy(false);
+  }
+
   async function updateReservationStatus(reservationId: string, status: Reservation["status"]) {
     beginOperation();
     const { error: updateError } = await supabase
@@ -485,6 +522,7 @@ export function useRekaofelaController() {
   }
 
   function chooseOperatorPanel(next: Panel) {
+    if (!canOpenWorkspace(person?.role, next)) return;
     setPanel(next);
     if (next === "admin") setAdminTab("overview");
     setError("");
@@ -498,7 +536,7 @@ export function useRekaofelaController() {
     customerOrders, orders, drivers, reservations, profileDraft, setProfileDraft, inviteDraft, setInviteDraft,
     inviteLink, isOperator, driverInviteToken, handleAccountSubmit, handleCheckout, handleReservation,
     handleProfileSave, handleInitialAdminClaim, handleSignOut, handleSocialLogin, inviteDriver,
-    copyInvite, updateOrderStatus, assignDriver, orderAlerts,
+    copyInvite, updateOrderStatus, assignDriver, orderAlerts, canManageStaff, assignStaffRole,
     ...menuManagement, updateReservationStatus, chooseOperatorPanel,
   };
 }

@@ -16,6 +16,9 @@ export type Person = {
 };
 
 export type Panel = "customer" | "driver" | "admin";
+export function canOpenWorkspace(role: Role | undefined, panel: Panel) {
+  return panel === "customer" || (panel === "admin" && role === "admin") || (panel === "driver" && role === "driver");
+}
 export type Modal = "account" | "cart" | "reservation" | "profile" | null;
 export type AdminTab = "overview" | "kitchen" | "menu" | "drivers" | "history";
 export type AuthMode = "sign-in" | "create-account";
