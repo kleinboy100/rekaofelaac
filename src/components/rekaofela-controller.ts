@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "@tanstack/react-router";
+import { useServerFn } from "@tanstack/react-start";
+import { getMenuImageUrls } from "@/lib/menu-images.functions";
 import { supabase } from "@/integrations/supabase/client";
 import { lovable } from "@/integrations/lovable";
 import type { Database } from "@/integrations/supabase/types";
@@ -17,6 +19,7 @@ export function useRekaofelaController() {
 
   const queryClient = useQueryClient();
   const router = useRouter();
+  const fetchMenuImageUrls = useServerFn(getMenuImageUrls);
   const [categories, setCategories] = useState<Category[]>([]);
   const [meals, setMeals] = useState<Meal[]>([]);
   const [person, setPerson] = useState<Person | null>(null);
@@ -74,17 +77,15 @@ export function useRekaofelaController() {
     }
 
     const menuItems = mealResult.data ?? [];
-    const withImages = await Promise.all(
-      menuItems.map(async (meal) => {
-        if (!meal.image_path) return meal;
-        const { data } = await supabase.storage.from("rekaofela-menu").createSignedUrl(meal.image_path, 86400);
-        return data?.signedUrl ? { ...meal, image_url: data.signedUrl } : meal;
-      }),
-    );
+    const imageUrls = await fetchMenuImageUrls().catch((): Record<string, string> => ({}));
+    const withImages = menuItems.map((meal) => {
+      const imageUrl = imageUrls[meal.id];
+      return imageUrl ? { ...meal, image_url: imageUrl } : meal;
+    });
     setCategories(categoryResult.data ?? []);
     setMeals(withImages);
     setLoadingMenu(false);
-  }, []);
+  }, [fetchMenuImageUrls]);
 
   const refreshPerson = useCallback(async () => {
     const { data, error: userError } = await supabase.auth.getUser();
