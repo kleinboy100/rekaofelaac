@@ -113,6 +113,22 @@ describe("Repeating order alerts", () => {
     expect(mock.stop).not.toHaveBeenCalled();
   });
 
+  it("turns sound off without attending alerts and resumes when turned on", async () => {
+    Object.assign(mock, { rows: [alert("new-a", "new")] });
+    const { result } = renderHook(() => useOrderAlerts("customer-a"));
+    await act(async () => { await result.current.refreshAlerts(); await result.current.enableSound(); });
+    act(() => { result.current.disableSound(); });
+    expect(result.current.soundEnabled).toBe(false);
+    expect(result.current.alerts).toHaveLength(1);
+    expect(mock.stop).toHaveBeenCalledTimes(1);
+    const calls = mock.tones.mock.calls.length;
+    act(() => { vi.advanceTimersByTime(4800); });
+    expect(mock.tones).toHaveBeenCalledTimes(calls);
+    await act(async () => { await result.current.enableSound(); });
+    expect(result.current.soundEnabled).toBe(true);
+    expect(mock.tones).toHaveBeenCalledTimes(calls + 3);
+  });
+
   it("receives new live alerts and stops sound on sign-out", async () => {
     const initialProps: { personId: string | undefined } = { personId: "customer-a" };
     const { result, rerender } = renderHook(({ personId }: { personId: string | undefined }) => useOrderAlerts(personId), { initialProps });

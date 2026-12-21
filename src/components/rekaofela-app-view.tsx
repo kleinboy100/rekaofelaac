@@ -47,6 +47,7 @@ export function RekaofelaAppView({ app }: { app: ReKaofelaControllerModel }) {
             {person?.role === "admin" && <button type="button" className={panel === "admin" ? "nav-link nav-link-active" : "nav-link"} onClick={() => chooseOperatorPanel("admin")}>Kitchen & admin</button>}
           </nav>
           <div className="header-actions">
+            {person && <OrderAlerts alerts={app.orderAlerts} />}
             <Button className="icon-button header-search" variant="ghost" size="icon" aria-label="Search menu" onClick={() => { setPanel("customer"); document.getElementById("menu-search")?.focus(); }}><Search /></Button>
             <Button className="icon-button account-button" variant="ghost" size="icon" aria-label={person ? "Open account" : "Sign in"} onClick={() => person ? setModal("profile") : setModal("account")}>
               {person ? <span className="account-initial">{person.displayName.charAt(0).toUpperCase()}</span> : <UserRound />}
@@ -59,8 +60,6 @@ export function RekaofelaAppView({ app }: { app: ReKaofelaControllerModel }) {
           </div>
         </div>
       </header>
-
-      {person && <OrderAlerts alerts={app.orderAlerts} />}
 
       {(notice || error) && <div className={error ? "status-message status-error" : "status-message"} role={error ? "alert" : "status"}>
         <span>{error || notice}</span><button aria-label="Dismiss message" type="button" onClick={() => { setError(""); setNotice(""); }}><X size={16} /></button>

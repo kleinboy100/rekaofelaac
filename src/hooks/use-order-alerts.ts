@@ -117,5 +117,9 @@ export function useOrderAlerts(personId: string | undefined) {
     }
   }
 
-  return { alerts, soundEnabled, alertError, attendingId, enableSound, testSound, attendAlert, refreshAlerts };
+  function disableSound() {
+    setSoundEnabled(false);
+  }
+
+  return { alerts, soundEnabled, alertError, attendingId, enableSound, disableSound, testSound, attendAlert, refreshAlerts };
 }
