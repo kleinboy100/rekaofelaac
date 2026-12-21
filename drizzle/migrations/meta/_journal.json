@@ -43,6 +43,20 @@
       "when": 1797871704432,
       "tag": "0005_rekaofela_private_menu_images",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1797879270083,
+      "tag": "0006_rekaofela_order_alerts",
+      "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1797879284045,
+      "tag": "0007_rekaofela_live_order_alerts",
+      "breakpoints": true
     }
   ]
 }

@@ -49,3 +49,5 @@ Common findings:
 ## App architecture
 
 - Use Lovable Cloud with TanStack Start server functions and row-level access rules for shared app data, so customer, driver, and admin permissions stay enforced by the backend.
+
+- Persist order alerts in Lovable Cloud via order-change triggers, with recipient-scoped access and acknowledgements, so unattended alerts survive reloads without exposing other users’ orders.

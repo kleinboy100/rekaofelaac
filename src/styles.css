@@ -817,6 +817,41 @@
   letter-spacing: 1px;
 }
 
+.order-alert-center {
+  max-width: 1160px;
+  margin: 18px auto;
+  padding: 16px;
+  border: 2px solid var(--reka-gold);
+  border-radius: 14px;
+  background: var(--reka-cream);
+  color: var(--reka-forest);
+}
+.order-alert-heading, .order-alert-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+}
+.order-alert-heading strong {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.order-alert-heading p, .order-alert-row span {
+  display: block;
+  font-size: 12px;
+  margin-top: 4px;
+}
+.order-alert-list { max-height: 260px; overflow-y: auto; margin-top: 12px; }
+.order-alert-row { border-top: 1px solid var(--reka-gold); padding: 12px 0; }
+.order-alert-row strong { font-size: 13px; overflow-wrap: anywhere; }
+.order-alert-error { margin-top: 12px; }
+@media (max-width: 600px) {
+  .order-alert-center { margin: 12px; }
+  .order-alert-heading { grid-template-columns: minmax(0, 1fr); }
+  .order-alert-heading button { justify-self: start; }
+}
+
 .meal-photo {
   width: 100%;
   height: 100%;

@@ -204,6 +204,52 @@ export type Database = {
         }
         Relationships: []
       }
+      order_alerts: {
+        Row: {
+          attended_at: string | null
+          created_at: string
+          id: string
+          kind: string
+          order_id: string
+          order_status: Database["public"]["Enums"]["order_status"]
+          recipient_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          attended_at?: string | null
+          created_at?: string
+          id?: string
+          kind: string
+          order_id: string
+          order_status: Database["public"]["Enums"]["order_status"]
+          recipient_id: string
+        }
+        Update: {
+          attended_at?: string | null
+          created_at?: string
+          id?: string
+          kind?: string
+          order_id?: string
+          order_status?: Database["public"]["Enums"]["order_status"]
+          recipient_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "order_alerts_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: false
+            referencedRelation: "orders"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "order_alerts_recipient_id_fkey"
+            columns: ["recipient_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       order_items: {
         Row: {
           created_at: string

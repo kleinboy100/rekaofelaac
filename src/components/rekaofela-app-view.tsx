@@ -12,6 +12,7 @@ import logoAsset from "@/assets/rekaofela-logo.jpg.asset.json";
 import { AdminPanel, CustomerOrderCard, DriverPanel, GoogleMark } from "@/components/rekaofela-workspaces";
 import { money, roleName } from "@/components/rekaofela-model";
 import type { ReKaofelaControllerModel } from "@/components/rekaofela-controller";
+import { OrderAlerts } from "@/components/rekaofela-order-alerts";
 
 export function RekaofelaAppView({ app }: { app: ReKaofelaControllerModel }) {
   const {
@@ -58,6 +59,8 @@ export function RekaofelaAppView({ app }: { app: ReKaofelaControllerModel }) {
           </div>
         </div>
       </header>
+
+      {person && <OrderAlerts alerts={app.orderAlerts} />}
 
       {(notice || error) && <div className={error ? "status-message status-error" : "status-message"} role={error ? "alert" : "status"}>
         <span>{error || notice}</span><button aria-label="Dismiss message" type="button" onClick={() => { setError(""); setNotice(""); }}><X size={16} /></button>

@@ -9,6 +9,7 @@ import type { Database } from "@/integrations/supabase/types";
 import { calculateCartSummary, calculateCheckoutTotalCents } from "@/lib/ordering-utils";
 import { fetchOrderingRecords } from "@/components/rekaofela-order-data";
 import { useRekaofelaMenuManagement } from "@/components/rekaofela-menu-management";
+import { useOrderAlerts } from "@/hooks/use-order-alerts";
 import {
   bytesToBase64Url, errorMessage, formText, hashToken, orderLabel,
   type AdminTab, type AuthMode, type Category, type Meal, type Modal,
@@ -23,6 +24,7 @@ export function useRekaofelaController() {
   const [categories, setCategories] = useState<Category[]>([]);
   const [meals, setMeals] = useState<Meal[]>([]);
   const [person, setPerson] = useState<Person | null>(null);
+  const orderAlerts = useOrderAlerts(person?.id);
   const [cart, setCart] = useState<Record<string, number>>({});
   const [categoryId, setCategoryId] = useState("all");
   const [search, setSearch] = useState("");
@@ -496,7 +498,7 @@ export function useRekaofelaController() {
     customerOrders, orders, drivers, reservations, profileDraft, setProfileDraft, inviteDraft, setInviteDraft,
     inviteLink, isOperator, driverInviteToken, handleAccountSubmit, handleCheckout, handleReservation,
     handleProfileSave, handleInitialAdminClaim, handleSignOut, handleSocialLogin, inviteDriver,
-    copyInvite, updateOrderStatus, assignDriver,
+    copyInvite, updateOrderStatus, assignDriver, orderAlerts,
     ...menuManagement, updateReservationStatus, chooseOperatorPanel,
   };
 }
