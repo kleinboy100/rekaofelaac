@@ -14,16 +14,516 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      delivery_events: {
+        Row: {
+          actor_id: string | null
+          created_at: string
+          details: NonNullable<Json>
+          event_type: Database["public"]["Enums"]["delivery_event_type"]
+          id: string
+          order_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          actor_id?: string | null
+          created_at?: string
+          details?: NonNullable<Json>
+          event_type: Database["public"]["Enums"]["delivery_event_type"]
+          id?: string
+          order_id: string
+        }
+        Update: {
+          actor_id?: string | null
+          created_at?: string
+          details?: NonNullable<Json>
+          event_type?: Database["public"]["Enums"]["delivery_event_type"]
+          id?: string
+          order_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "delivery_events_actor_id_fkey"
+            columns: ["actor_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "delivery_events_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: false
+            referencedRelation: "orders"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      driver_invites: {
+        Row: {
+          claimed_at: string | null
+          claimed_by: string | null
+          created_at: string
+          created_by: string
+          email: string
+          expires_at: string
+          id: string
+          token_hash: string
+        }
+        ComputedFields: never
+        Insert: {
+          claimed_at?: string | null
+          claimed_by?: string | null
+          created_at?: string
+          created_by: string
+          email: string
+          expires_at: string
+          id?: string
+          token_hash: string
+        }
+        Update: {
+          claimed_at?: string | null
+          claimed_by?: string | null
+          created_at?: string
+          created_by?: string
+          email?: string
+          expires_at?: string
+          id?: string
+          token_hash?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "driver_invites_claimed_by_fkey"
+            columns: ["claimed_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "driver_invites_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      menu_categories: {
+        Row: {
+          created_at: string
+          display_order: number
+          id: string
+          is_active: boolean
+          name: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          display_order?: number
+          id?: string
+          is_active?: boolean
+          name: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          display_order?: number
+          id?: string
+          is_active?: boolean
+          name?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      menu_items: {
+        Row: {
+          category_id: string
+          created_at: string
+          description: string
+          display_order: number
+          id: string
+          image_path: string | null
+          is_available: boolean
+          is_featured: boolean
+          name: string
+          price: number
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          category_id: string
+          created_at?: string
+          description?: string
+          display_order?: number
+          id?: string
+          image_path?: string | null
+          is_available?: boolean
+          is_featured?: boolean
+          name: string
+          price: number
+          updated_at?: string
+        }
+        Update: {
+          category_id?: string
+          created_at?: string
+          description?: string
+          display_order?: number
+          id?: string
+          image_path?: string | null
+          is_available?: boolean
+          is_featured?: boolean
+          name?: string
+          price?: number
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "menu_items_category_id_fkey"
+            columns: ["category_id"]
+            isOneToOne: false
+            referencedRelation: "menu_categories"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      onboarding_settings: {
+        Row: {
+          id: boolean
+          initial_admin_email: string
+        }
+        ComputedFields: never
+        Insert: {
+          id?: boolean
+          initial_admin_email: string
+        }
+        Update: {
+          id?: boolean
+          initial_admin_email?: string
+        }
+        Relationships: []
+      }
+      order_items: {
+        Row: {
+          created_at: string
+          id: string
+          item_description: string
+          item_name: string
+          line_total: number
+          menu_item_id: string | null
+          order_id: string
+          quantity: number
+          unit_price: number
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          item_description?: string
+          item_name: string
+          line_total: number
+          menu_item_id?: string | null
+          order_id: string
+          quantity: number
+          unit_price: number
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          item_description?: string
+          item_name?: string
+          line_total?: number
+          menu_item_id?: string | null
+          order_id?: string
+          quantity?: number
+          unit_price?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "order_items_menu_item_id_fkey"
+            columns: ["menu_item_id"]
+            isOneToOne: false
+            referencedRelation: "menu_items"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "order_items_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: false
+            referencedRelation: "orders"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      orders: {
+        Row: {
+          assigned_driver_id: string | null
+          created_at: string
+          customer_id: string
+          customer_received_at: string | null
+          delivery_address: string | null
+          delivery_instructions: string
+          fulfillment: Database["public"]["Enums"]["fulfillment_method"]
+          id: string
+          picked_up_at: string | null
+          recipient_name: string
+          recipient_phone: string
+          status: Database["public"]["Enums"]["order_status"]
+          subtotal: number
+          total: number
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          assigned_driver_id?: string | null
+          created_at?: string
+          customer_id: string
+          customer_received_at?: string | null
+          delivery_address?: string | null
+          delivery_instructions?: string
+          fulfillment: Database["public"]["Enums"]["fulfillment_method"]
+          id?: string
+          picked_up_at?: string | null
+          recipient_name: string
+          recipient_phone: string
+          status?: Database["public"]["Enums"]["order_status"]
+          subtotal: number
+          total: number
+          updated_at?: string
+        }
+        Update: {
+          assigned_driver_id?: string | null
+          created_at?: string
+          customer_id?: string
+          customer_received_at?: string | null
+          delivery_address?: string | null
+          delivery_instructions?: string
+          fulfillment?: Database["public"]["Enums"]["fulfillment_method"]
+          id?: string
+          picked_up_at?: string | null
+          recipient_name?: string
+          recipient_phone?: string
+          status?: Database["public"]["Enums"]["order_status"]
+          subtotal?: number
+          total?: number
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "orders_assigned_driver_id_fkey"
+            columns: ["assigned_driver_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "orders_customer_id_fkey"
+            columns: ["customer_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      payment_transactions: {
+        Row: {
+          amount: number
+          collected_by: string | null
+          created_at: string
+          id: string
+          method: Database["public"]["Enums"]["payment_method"]
+          order_id: string
+          paid_at: string | null
+          status: Database["public"]["Enums"]["payment_status"]
+        }
+        ComputedFields: never
+        Insert: {
+          amount: number
+          collected_by?: string | null
+          created_at?: string
+          id?: string
+          method?: Database["public"]["Enums"]["payment_method"]
+          order_id: string
+          paid_at?: string | null
+          status?: Database["public"]["Enums"]["payment_status"]
+        }
+        Update: {
+          amount?: number
+          collected_by?: string | null
+          created_at?: string
+          id?: string
+          method?: Database["public"]["Enums"]["payment_method"]
+          order_id?: string
+          paid_at?: string | null
+          status?: Database["public"]["Enums"]["payment_status"]
+        }
+        Relationships: [
+          {
+            foreignKeyName: "payment_transactions_collected_by_fkey"
+            columns: ["collected_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "payment_transactions_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: true
+            referencedRelation: "orders"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      profiles: {
+        Row: {
+          created_at: string
+          display_name: string
+          id: string
+          phone: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          display_name?: string
+          id: string
+          phone?: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          display_name?: string
+          id?: string
+          phone?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      reservations: {
+        Row: {
+          created_at: string
+          customer_id: string
+          guest_count: number
+          id: string
+          notes: string
+          requested_at: string
+          status: Database["public"]["Enums"]["reservation_status"]
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          customer_id: string
+          guest_count: number
+          id?: string
+          notes?: string
+          requested_at: string
+          status?: Database["public"]["Enums"]["reservation_status"]
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          customer_id?: string
+          guest_count?: number
+          id?: string
+          notes?: string
+          requested_at?: string
+          status?: Database["public"]["Enums"]["reservation_status"]
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "reservations_customer_id_fkey"
+            columns: ["customer_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      user_roles: {
+        Row: {
+          created_at: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          role?: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          role?: Database["public"]["Enums"]["app_role"]
+          user_id?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      assign_delivery_driver: {
+        Args: { p_driver_id: string; p_order_id: string }
+        Returns: boolean
+      }
+      claim_initial_admin: {
+        Args: Record<PropertyKey, never>
+        Returns: boolean
+      }
+      create_customer_order: {
+        Args: {
+          p_delivery_address?: string
+          p_delivery_instructions?: string
+          p_fulfillment: string
+          p_items: Json
+          p_recipient_name: string
+          p_recipient_phone: string
+        }
+        Returns: string
+      }
+      create_driver_invite: {
+        Args: { p_email: string; p_token_hash: string }
+        Returns: string
+      }
+      has_role: {
+        Args: {
+          _role: Database["public"]["Enums"]["app_role"]
+          _user_id: string
+        }
+        Returns: boolean
+      }
+      redeem_driver_invite: { Args: { p_token_hash: string }; Returns: boolean }
+      transition_order: {
+        Args: {
+          p_next_status: Database["public"]["Enums"]["order_status"]
+          p_order_id: string
+        }
+        Returns: boolean
+      }
     }
     Enums: {
-      [_ in never]: never
+      app_role: "customer" | "driver" | "admin"
+      delivery_event_type:
+        | "order_placed"
+        | "status_changed"
+        | "driver_assigned"
+        | "picked_up"
+        | "delivered"
+        | "cancelled"
+      fulfillment_method: "delivery" | "collection"
+      order_status:
+        | "pending"
+        | "confirmed"
+        | "preparing"
+        | "ready"
+        | "assigned"
+        | "picked_up"
+        | "delivered"
+        | "cancelled"
+      payment_method: "cash_on_delivery"
+      payment_status: "awaiting_collection" | "collected"
+      reservation_status: "pending" | "confirmed" | "cancelled" | "fulfilled"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -150,6 +650,30 @@ export type CompositeTypes<
 
 export const Constants = {
   public: {
-    Enums: {},
+    Enums: {
+      app_role: ["customer", "driver", "admin"],
+      delivery_event_type: [
+        "order_placed",
+        "status_changed",
+        "driver_assigned",
+        "picked_up",
+        "delivered",
+        "cancelled",
+      ],
+      fulfillment_method: ["delivery", "collection"],
+      order_status: [
+        "pending",
+        "confirmed",
+        "preparing",
+        "ready",
+        "assigned",
+        "picked_up",
+        "delivered",
+        "cancelled",
+      ],
+      payment_method: ["cash_on_delivery"],
+      payment_status: ["awaiting_collection", "collected"],
+      reservation_status: ["pending", "confirmed", "cancelled", "fulfilled"],
+    },
   },
 } as const
