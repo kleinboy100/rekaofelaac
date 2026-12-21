@@ -65,9 +65,9 @@ export function RekaofelaAppView({ app }: { app: ReKaofelaControllerModel }) {
       {panel === "customer" && <main id="home" className="customer-view">
         <section className="welcome-row">
           <div>
-            <p className="eyebrow">A taste of home, made with heart</p>
-            <h1>Good food. <em>Good company.</em></h1>
-            <p className="welcome-subtitle">South African favourites, freshly prepared for your table.</p>
+            <p className="eyebrow">ABOUT REKAOFELA</p>
+            <h1>We are <em>together.</em></h1>
+            <p className="welcome-subtitle">Our aim is to create an ambience that keeps customers coming back for more. Our service embodies the meaning of Re Kaofele, translated as “We are together.”</p>
           </div>
           <div className="service-note"><span className="open-indicator" /><div><strong>Here for your next meal</strong><span>Delivery & collection</span></div></div>
         </section>
