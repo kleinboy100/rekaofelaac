@@ -22,6 +22,7 @@ const originalPhotoMealIds = new Set([
 ]);
 
 const newlyUploadedMealIds = new Set([
+  "1e942376-2bc3-49e0-84d6-6d0a4aecd2ab", // Cast-iron Potjie Stew with White Rice
   "86267cab-5b75-454d-9542-53b0149155ce", // Chicken Livers
   "341dc770-41a9-44c3-b558-0fdbd33c6250", // Platter For 1
   "35bb08ab-b3bc-436a-9c38-1f31c3915d39", // Platter For 2

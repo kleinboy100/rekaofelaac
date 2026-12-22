@@ -45,6 +45,13 @@ describe("Home menu selection", () => {
     expect(selectFeaturedMeals([...originals, meal("admin-added", "Mains")])).toEqual(originals);
   });
 
+  it("prioritizes the Potjie replacement in All menu but keeps it out of the original slideshow", () => {
+    const potjie = { ...meal("1e942376-2bc3-49e0-84d6-6d0a4aecd2ab", "Mains"), name: "Cast-iron Potjie Stew with White Rice" };
+    const ordinary = meal("other-food", "Mains");
+    expect(selectCategoryMeals([ordinary, potjie], [category("Mains")], "all")).toEqual([potjie, ordinary]);
+    expect(selectFeaturedMeals([potjie])).toEqual([]);
+  });
+
   it("omits original meals without photos or no longer available", () => {
     expect(selectFeaturedMeals([meal("29020c01-22fb-4825-b5e0-f430c5a5eaca", "Mains", false), meal("7d3d30d7-e432-49c9-836d-a9a4a7f34ff1", "Mains", true, false)])).toEqual([]);
   });
