@@ -21,12 +21,24 @@ const originalPhotoMealIds = new Set([
   "140d926c-2e88-4b57-8248-79c04eac1d9c", // Hardbody Chicken
 ]);
 
+const newlyUploadedMealIds = new Set([
+  "86267cab-5b75-454d-9542-53b0149155ce", // Chicken Livers
+  "341dc770-41a9-44c3-b558-0fdbd33c6250", // Platter For 1
+  "35bb08ab-b3bc-436a-9c38-1f31c3915d39", // Platter For 2
+]);
+
 export function selectCategoryMeals(meals: Meal[], categories: Category[], categoryId: string) {
   if (categoryId !== "all") return meals.filter((meal) => meal.category_id === categoryId);
   const beverageIds = new Set(categories
     .filter((category) => beverageCategories.has(category.name.trim().toLocaleLowerCase()))
     .map((category) => category.id));
-  return meals.filter((meal) => !beverageIds.has(meal.category_id));
+  const foods = meals.filter((meal) => !beverageIds.has(meal.category_id));
+  const featuredIds = new Set(selectFeaturedMeals(foods).map((meal) => meal.id));
+  const priorityIds = new Set([...featuredIds, ...newlyUploadedMealIds]);
+  return [
+    ...foods.filter((meal) => priorityIds.has(meal.id)),
+    ...foods.filter((meal) => !priorityIds.has(meal.id)),
+  ];
 }
 
 export function selectFeaturedMeals(meals: Meal[]) {
