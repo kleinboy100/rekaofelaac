@@ -10,6 +10,7 @@ import { calculateCartSummary, calculateCheckoutTotalCents } from "@/lib/orderin
 import { fetchOrderingRecords } from "@/components/rekaofela-order-data";
 import { useRekaofelaMenuManagement } from "@/components/rekaofela-menu-management";
 import { useOrderAlerts } from "@/hooks/use-order-alerts";
+import { selectCategoryMeals } from "@/components/rekaofela-menu-selection";
 import {
   bytesToBase64Url, canOpenWorkspace, errorMessage, formText, hashToken, orderLabel,
   type AdminTab, type AuthMode, type Category, type Meal, type Modal,
@@ -56,8 +57,8 @@ export function useRekaofelaController() {
   );
   const mealById = useMemo(() => new Map(meals.map((meal) => [meal.id, meal])), [meals]);
   const selectedMeals = useMemo(
-    () => meals.filter((meal) => categoryId === "all" || meal.category_id === categoryId),
-    [meals, categoryId],
+    () => selectCategoryMeals(meals, categories, categoryId),
+    [meals, categories, categoryId],
   );
   const visibleMeals = useMemo(() => {
     const term = search.trim().toLocaleLowerCase();
@@ -296,7 +297,7 @@ export function useRekaofelaController() {
     }
   }
 
-  async function handleSocialLogin(provider: "google" | "lovable") {
+  async function handleSocialLogin(provider: "google") {
     beginOperation();
     if (driverInviteToken) window.sessionStorage.setItem("rekaofela_driver_invite", driverInviteToken);
     const { error: oauthError } = await lovable.auth.signInWithOAuth(provider, {

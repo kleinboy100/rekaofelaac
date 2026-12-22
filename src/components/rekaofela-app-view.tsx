@@ -1,4 +1,3 @@
-import { LovableMark } from "@lovable.dev/cloud-auth-js/react";
 import {
   ArrowRight, Bike, CalendarDays, Check, ChefHat, ChevronRight, CircleDollarSign, Clock3,
   LogOut, Minus, PackageCheck, Plus, Search, ShieldCheck, ShoppingBag, ShoppingCart,
@@ -142,7 +141,6 @@ export function RekaofelaAppView({ app }: { app: ReKaofelaControllerModel }) {
             <div className="auth-divider"><span />or continue with<span /></div>
             <div className="social-buttons">
               <Button type="button" variant="outline" className="google-button" onClick={() => void handleSocialLogin("google")}><GoogleMark />Continue with Google</Button>
-              <Button type="button" variant="outline" className="lovable-button" onClick={() => void handleSocialLogin("lovable")}><LovableMark />Continue with Lovable</Button>
             </div>
             <p className="auth-switch">{authMode === "sign-in" ? "New to Rekaofela?" : "Already have an account?"}<button type="button" onClick={() => { setAuthMode(authMode === "sign-in" ? "create-account" : "sign-in"); setError(""); }}>{authMode === "sign-in" ? "Create an account" : "Sign in"}</button></p>
           </>}

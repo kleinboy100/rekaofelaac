@@ -2,9 +2,10 @@ import { useEffect, useState } from "react";
 import { ArrowRight, ChevronLeft, ChevronRight, Leaf, Pause, Play } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { money, type Meal } from "@/components/rekaofela-model";
+import { selectFeaturedMeals } from "@/components/rekaofela-menu-selection";
 
 export function FeaturedMeals({ meals, onAdd }: { meals: Meal[]; onAdd: (meal: Meal) => void }) {
-  const slides = meals.filter((meal) => meal.is_available && !!meal.image_url);
+  const slides = selectFeaturedMeals(meals);
   const [index, setIndex] = useState(0);
   const [playing, setPlaying] = useState(false);
   useEffect(() => {

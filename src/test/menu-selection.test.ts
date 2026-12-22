@@ -1,0 +1,36 @@
+import { describe, expect, it } from "vitest";
+import { selectCategoryMeals, selectFeaturedMeals } from "@/components/rekaofela-menu-selection";
+import type { Category, Meal } from "@/components/rekaofela-model";
+
+const category = (name: string): Category => ({
+  id: name, name, is_active: true, display_order: 0, created_at: "", updated_at: "",
+});
+const meal = (id: string, categoryId: string, image = true, available = true): Meal => ({
+  id, name: id, description: "", category_id: categoryId, price: 100,
+  image_path: null, ...(image ? { image_url: "/photo.jpg" } : {}), is_available: available,
+  is_featured: false, display_order: 0, created_at: "", updated_at: "",
+});
+
+describe("Home menu selection", () => {
+  it("excludes every current beverage category from All menu while keeping food", () => {
+    const drinks = ["Cold Beverages", "Milkshakes", "Gourmet Shakes", "Cocktails", "Beers", "Ciders", "Sunsets", "Wines", "Sparkling Wines", "Gin", "Vodka", "Rum", "Whiskey", "Cognac", "Brandy", "Tequila & Premium Tequila", "Shooters", "Liquors & Shooters", "Bottles"];
+    const foods = ["Mains", "Desserts", "Sides", "Add A Sauce", "New food category"];
+    const names = [...foods, ...drinks];
+    expect(selectCategoryMeals(names.map((name) => meal(name, name)), names.map(category), "all").map((item) => item.name)).toEqual(foods);
+  });
+
+  it("keeps beverages available when their specific category is selected", () => {
+    const beer = meal("Amstel Lager", "Beers");
+    expect(selectCategoryMeals([meal("Steak", "Mains"), beer], [category("Mains"), category("Beers")], "Beers")).toEqual([beer]);
+  });
+
+  it("restricts the slideshow to all ten original meal IDs, even after renaming", () => {
+    const ids = ["29020c01-22fb-4825-b5e0-f430c5a5eaca", "7d3d30d7-e432-49c9-836d-a9a4a7f34ff1", "28d897f2-0f84-430c-9650-7ff41df45364", "a704b796-1c10-4137-a3f2-ebd1fb005f0e", "35bb08ab-b3bc-436a-9c38-1f31c3915d39", "9d7a9d29-6864-4871-8e47-e830e91a6c7c", "bb51b14a-2394-4d5e-b948-7fb140824a86", "c99e3f26-6085-4509-9004-36291f9e0e0c", "b0bbe672-bb75-4b0b-abb4-4d61c7de3755", "140d926c-2e88-4b57-8248-79c04eac1d9c"];
+    const originals = ids.map((id) => ({ ...meal(id, "Mains"), name: "Renamed meal" }));
+    expect(selectFeaturedMeals([...originals, meal("admin-added", "Mains")])).toEqual(originals);
+  });
+
+  it("omits original meals without photos or no longer available", () => {
+    expect(selectFeaturedMeals([meal("29020c01-22fb-4825-b5e0-f430c5a5eaca", "Mains", false), meal("7d3d30d7-e432-49c9-836d-a9a4a7f34ff1", "Mains", true, false)])).toEqual([]);
+  });
+});
