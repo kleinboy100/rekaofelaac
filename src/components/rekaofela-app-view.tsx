@@ -33,9 +33,9 @@ export function RekaofelaAppView({ app }: { app: ReKaofelaControllerModel }) {
       <header className="site-header">
         <div className="header-inner">
           <a className="brand-lockup" href="#home" onClick={() => setPanel("customer")}>
-            <img className="brand-logo" src={logoAsset.url} alt="Rekaofela African Cuisine" width="64" height="64" fetchPriority="high" />
+            <img className="brand-logo" src={logoAsset.url} alt="Re Kaofela African Cuisine" width="64" height="64" fetchPriority="high" />
             <span className="brand-copy">
-              <span className="brand-name">Rekaofela</span>
+              <span className="brand-name">Re Kaofela</span>
               <span className="brand-kicker">AFRICAN CUISINE</span>
             </span>
           </a>
