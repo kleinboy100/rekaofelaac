@@ -4,4 +4,4 @@
 - Verify customer, first-admin, driver-invite, checkout, and delivery-history flows against the preview backend.
 - Confirm real operating details (contact number, opening hours, delivery coverage/fees) before production launch.
 
-- Create and attach matching images for the 252 beverages without pictures; awaiting image-generation spending approval. Preserve existing pictures, food-only All menu, and the original ten-meal slideshow.
+- Remaining 218 branded/packaged beverage images are outside the approved first batch and await further approval.
