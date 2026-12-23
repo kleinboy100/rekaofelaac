@@ -650,8 +650,14 @@
 }
 
 .menu-toolbar {
+  position: sticky;
+  top: 83px;
+  z-index: 19;
   display: grid;
   margin: 30px 0 13px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--reka-warm-line);
+  background: var(--reka-cream);
   grid-template-columns: minmax(0, 1fr) minmax(220px, 290px);
   align-items: center;
   gap: 18px;
@@ -2270,6 +2276,16 @@
   gap: 9px;
 }
 
+.meal-admin-search {
+  display: grid;
+  gap: 8px;
+  margin-top: 20px;
+}
+
+.meal-admin-search .search-box input {
+  font-size: 13px;
+}
+
 .meal-admin-card {
   display: grid;
   min-width: 0;
@@ -2879,6 +2895,7 @@
   }
 
   .menu-toolbar {
+    top: 71px;
     grid-template-columns: 1fr;
     gap: 9px;
     margin: 20px 0 5px;

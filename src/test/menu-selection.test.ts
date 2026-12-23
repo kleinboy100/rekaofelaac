@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { selectCategoryMeals, selectFeaturedMeals } from "@/components/rekaofela-menu-selection";
+import { searchAdminMeals, selectCategoryMeals, selectFeaturedMeals } from "@/components/rekaofela-menu-selection";
 import type { Category, Meal } from "@/components/rekaofela-model";
 
 const category = (name: string): Category => ({
@@ -54,5 +54,30 @@ describe("Home menu selection", () => {
 
   it("omits original meals without photos or no longer available", () => {
     expect(selectFeaturedMeals([meal("29020c01-22fb-4825-b5e0-f430c5a5eaca", "Mains", false), meal("7d3d30d7-e432-49c9-836d-a9a4a7f34ff1", "Mains", true, false)])).toEqual([]);
+  });
+});
+
+describe("Admin meal search", () => {
+  const categories = [category("Traditional Food"), category("Grills")];
+  const meals = [
+    { ...meal("potjie", "Traditional Food"), name: "Potjie Stew", description: "Beef cubes served with white rice" },
+    { ...meal("chicken", "Grills", false, false), name: "Chicken Wings", description: "Smoky barbecue sauce" },
+  ];
+
+  it("matches meal names without case sensitivity and ignores surrounding spaces", () => {
+    expect(searchAdminMeals(meals, categories, "  POTJIE  ")).toEqual([meals[0]]);
+  });
+  it("matches category names", () => {
+    expect(searchAdminMeals(meals, categories, "traditional")).toEqual([meals[0]]);
+  });
+  it("matches descriptions", () => {
+    expect(searchAdminMeals(meals, categories, "WHITE RICE")).toEqual([meals[0]]);
+  });
+  it("includes unavailable meals for editing", () => {
+    expect(searchAdminMeals(meals, categories, "wings")).toEqual([meals[1]]);
+  });
+  it("returns no matches for unknown text and restores all meals when cleared", () => {
+    expect(searchAdminMeals(meals, categories, "no such meal")).toEqual([]);
+    expect(searchAdminMeals(meals, categories, "  ")).toEqual(meals);
   });
 });

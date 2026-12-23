@@ -45,3 +45,11 @@ export function selectCategoryMeals(meals: Meal[], categories: Category[], categ
 export function selectFeaturedMeals(meals: Meal[]) {
   return meals.filter((meal) => originalPhotoMealIds.has(meal.id) && meal.is_available && !!meal.image_url);
 }
+
+export function searchAdminMeals(meals: Meal[], categories: Category[], search: string) {
+  const query = search.trim().toLocaleLowerCase();
+  if (!query) return meals;
+  const categoryNames = new Map(categories.map((category) => [category.id, category.name]));
+  return meals.filter((meal) => [meal.name, meal.description, categoryNames.get(meal.category_id) ?? ""]
+    .some((value) => value.toLocaleLowerCase().includes(query)));
+}
