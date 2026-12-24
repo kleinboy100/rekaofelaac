@@ -1,0 +1,15 @@
+# Netlify build settings. The server side of the app is packaged as Netlify Functions
+# automatically (Nitro detects Netlify), so no adapter or plugin is needed here.
+[build]
+  command = "bun run build"
+  publish = "dist"
+
+[build.environment]
+  NODE_VERSION = "22"
+
+# Google sign-in is brokered by Lovable hosting at this path; forward it to the published Lovable app.
+[[redirects]]
+  from = "/~oauth/*"
+  to = "https://rekaofelaac.lovable.app/~oauth/:splat"
+  status = 200
+  force = true

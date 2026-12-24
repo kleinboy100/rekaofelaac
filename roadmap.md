@@ -5,3 +5,5 @@
 - Confirm real operating details (contact number, opening hours, delivery coverage/fees) before production launch.
 
 - Remaining 218 branded/packaged beverage images are outside the approved first batch and await further approval.
+- Netlify: after the first deploy, the owner adds the Netlify address (ending in `/**`) to the allowed Redirect URLs in Users → Settings → Advanced; Google sign-in on Netlify is untested until then.
+- App Store / Google Play: needs a native phone app added to this project; waits on the owner's go-ahead.

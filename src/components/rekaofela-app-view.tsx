@@ -7,7 +7,8 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import logoAsset from "@/assets/rekaofela-logo.jpg.asset.json";
+// Bundled with the app so the logo loads on any host, not only on Lovable hosting.
+import logoUrl from "@/assets/rekaofela-logo.jpg";
 import { AdminPanel, CustomerOrderCard, DriverPanel, GoogleMark } from "@/components/rekaofela-workspaces";
 import { money, roleName } from "@/components/rekaofela-model";
 import type { ReKaofelaControllerModel } from "@/components/rekaofela-controller";
@@ -33,7 +34,7 @@ export function RekaofelaAppView({ app }: { app: ReKaofelaControllerModel }) {
       <header className="site-header">
         <div className="header-inner">
           <a className="brand-lockup" href="#home" onClick={() => setPanel("customer")}>
-            <img className="brand-logo" src={logoAsset.url} alt="Re Kaofela African Cuisine" width="64" height="64" fetchPriority="high" />
+            <img className="brand-logo" src={logoUrl} alt="Re Kaofela African Cuisine" width="64" height="64" fetchPriority="high" />
             <span className="brand-copy">
               <span className="brand-name">Re Kaofela</span>
               <span className="brand-kicker">AFRICAN CUISINE</span>
@@ -115,7 +116,7 @@ export function RekaofelaAppView({ app }: { app: ReKaofelaControllerModel }) {
 
       {isOperator && <nav className="operator-tabs" aria-label="Workspace"><button type="button" className={panel === "customer" ? "operator-tab selected" : "operator-tab"} onClick={() => setPanel("customer")}><ShoppingBag size={16} />Customer</button>{person?.role === "driver" && <button type="button" className={panel === "driver" ? "operator-tab selected" : "operator-tab"} onClick={() => chooseOperatorPanel("driver")}><Bike size={16} />Delivery route</button>}{person?.role === "admin" && <button type="button" className={panel === "admin" ? "operator-tab selected" : "operator-tab"} onClick={() => chooseOperatorPanel("admin")}><ShieldCheck size={16} />Kitchen & admin</button>}</nav>}
 
-      <footer className="site-footer"><div className="footer-brand"><img src={logoAsset.url} alt="" width="32" height="32" /><span>Rekaofela African Cuisine</span></div><span>Good food brings us together.</span><button type="button" onClick={() => setModal("reservation")}><CalendarDays size={14} /> Table reservations</button></footer>
+      <footer className="site-footer"><div className="footer-brand"><img src={logoUrl} alt="" width="32" height="32" /><span>Rekaofela African Cuisine</span></div><span>Good food brings us together.</span><button type="button" onClick={() => setModal("reservation")}><CalendarDays size={14} /> Table reservations</button></footer>
 
       <nav className="mobile-dock" aria-label="Mobile navigation">
         <button type="button" className={panel === "customer" ? "dock-item dock-active" : "dock-item"} onClick={() => setPanel("customer")}><UtensilsCrossed size={18} /><span>Menu</span></button>
@@ -130,7 +131,7 @@ export function RekaofelaAppView({ app }: { app: ReKaofelaControllerModel }) {
       <Dialog open={modal !== null} onOpenChange={(open) => { if (!open) setModal(null); }}>
         <DialogContent className="reka-dialog">
           {modal === "account" && <>
-            <DialogHeader className="dialog-header-brand"><img src={logoAsset.url} alt="" width="54" height="54" /><span className="eyebrow">WELCOME TO OUR TABLE</span><DialogTitle>{authMode === "sign-in" ? "Good to see you again" : "Join the table"}</DialogTitle><DialogDescription>{driverInviteToken ? "Use the email address your administrator invited to join the delivery team." : "Sign in to order your favourites and keep track of every delivery."}</DialogDescription></DialogHeader>
+            <DialogHeader className="dialog-header-brand"><img src={logoUrl} alt="" width="54" height="54" /><span className="eyebrow">WELCOME TO OUR TABLE</span><DialogTitle>{authMode === "sign-in" ? "Good to see you again" : "Join the table"}</DialogTitle><DialogDescription>{driverInviteToken ? "Use the email address your administrator invited to join the delivery team." : "Sign in to order your favourites and keep track of every delivery."}</DialogDescription></DialogHeader>
             <form className="stacked-form" onSubmit={handleAccountSubmit}>
               {authMode === "create-account" && <><label>Your name<Input name="displayName" autoComplete="name" minLength={2} maxLength={80} required placeholder="Name shown on your order" /></label><label>Phone number<Input name="phone" autoComplete="tel" type="tel" minLength={7} maxLength={32} required placeholder="Your contact number" /></label></>}
               <label>Email address<Input name="email" autoComplete="email" type="email" maxLength={255} required placeholder="you@example.com" /></label>

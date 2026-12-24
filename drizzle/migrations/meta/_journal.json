@@ -64,6 +64,13 @@
       "when": 1797881894837,
       "tag": "0008_mozk_only_staff_assignments",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1798098311188,
+      "tag": "0009_rekaofela_visitor_menu_picture_read",
+      "breakpoints": true
     }
   ]
 }
