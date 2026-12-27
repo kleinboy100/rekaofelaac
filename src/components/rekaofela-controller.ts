@@ -229,8 +229,16 @@ export function useRekaofelaController() {
         schema: "public",
         table: "orders",
         ...(filter ? { filter } : {}),
-      }, queueRefresh)
-      .subscribe();
+      }, queueRefresh);
+    if (personRole === "driver") {
+      channel.on("postgres_changes", {
+        event: "*",
+        schema: "public",
+        table: "orders",
+        filter: `customer_id=eq.${personId}`,
+      }, queueRefresh);
+    }
+    channel.subscribe();
     return () => {
       if (refreshTimer !== undefined) window.clearTimeout(refreshTimer);
       void supabase.removeChannel(channel);
@@ -382,7 +390,7 @@ export function useRekaofelaController() {
       setModal(null);
       setPanel("customer");
       setNotice(`Order placed. Your order number is ${result.data.slice(0, 8).toUpperCase()}. ${orderFulfillment === "delivery" ? "Pay in cash when it arrives." : "Pay in cash when collecting."}`);
-      await refreshOperationalData("customer");
+      await refreshOperationalData(person.role);
     }
     setBusy(false);
   }

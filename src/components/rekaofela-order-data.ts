@@ -9,11 +9,12 @@ type OrderingRecords = {
 };
 
 export async function fetchOrderingRecords(role: Role, userId: string): Promise<OrderingRecords> {
-  if (role === "customer") {
-    const { data, error } = await supabase.from("orders").select("*").order("created_at", { ascending: false }).limit(50);
-    if (error) throw new Error("Your recent orders could not load.");
-    return { customerOrders: data ?? [] };
-  }
+  if (!userId) return {};
+  const ownOrders = await supabase.from("orders").select("*").eq("customer_id", userId)
+    .order("created_at", { ascending: false }).limit(50);
+  if (ownOrders.error) throw new Error("Your recent orders could not load.");
+  const customerOrders = ownOrders.data ?? [];
+  if (role === "customer") return { customerOrders };
 
   let orderQuery = supabase.from("orders").select("*").order("created_at", { ascending: false }).limit(100);
   if (role === "driver") orderQuery = orderQuery.eq("assigned_driver_id", userId);
@@ -40,6 +41,7 @@ export async function fetchOrderingRecords(role: Role, userId: string): Promise<
   }
 
   return {
+    customerOrders,
     orders: orderResult.data ?? [],
     drivers,
     reservations: reservationResult.data ?? [],

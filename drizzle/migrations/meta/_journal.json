@@ -71,6 +71,13 @@
       "when": 1798098311188,
       "tag": "0009_rekaofela_visitor_menu_picture_read",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1798363900354,
+      "tag": "0010_rekaofela_any_signed_in_account_can_order",
+      "breakpoints": true
     }
   ]
 }
