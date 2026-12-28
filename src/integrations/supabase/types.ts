@@ -57,6 +57,37 @@ export type Database = {
           },
         ]
       }
+      delivery_zones: {
+        Row: {
+          created_at: string
+          display_order: number
+          fee: number
+          id: string
+          is_active: boolean
+          name: string
+          search_terms: string[]
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          display_order?: number
+          fee: number
+          id?: string
+          is_active?: boolean
+          name: string
+          search_terms?: string[]
+        }
+        Update: {
+          created_at?: string
+          display_order?: number
+          fee?: number
+          id?: string
+          is_active?: boolean
+          name?: string
+          search_terms?: string[]
+        }
+        Relationships: []
+      }
       driver_invites: {
         Row: {
           claimed_at: string | null
@@ -302,6 +333,46 @@ export type Database = {
           },
         ]
       }
+      order_messages: {
+        Row: {
+          body: string
+          created_at: string
+          id: string
+          order_id: string
+          sender_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          body: string
+          created_at?: string
+          id?: string
+          order_id: string
+          sender_id: string
+        }
+        Update: {
+          body?: string
+          created_at?: string
+          id?: string
+          order_id?: string
+          sender_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "order_messages_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: false
+            referencedRelation: "orders"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "order_messages_sender_id_fkey"
+            columns: ["sender_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       orders: {
         Row: {
           assigned_driver_id: string | null
@@ -309,6 +380,7 @@ export type Database = {
           customer_id: string
           customer_received_at: string | null
           delivery_address: string | null
+          delivery_area: string | null
           delivery_fee: number
           delivery_instructions: string
           fulfillment: Database["public"]["Enums"]["fulfillment_method"]
@@ -328,6 +400,7 @@ export type Database = {
           customer_id: string
           customer_received_at?: string | null
           delivery_address?: string | null
+          delivery_area?: string | null
           delivery_fee?: number
           delivery_instructions?: string
           fulfillment: Database["public"]["Enums"]["fulfillment_method"]
@@ -346,6 +419,7 @@ export type Database = {
           customer_id?: string
           customer_received_at?: string | null
           delivery_address?: string | null
+          delivery_area?: string | null
           delivery_fee?: number
           delivery_instructions?: string
           fulfillment?: Database["public"]["Enums"]["fulfillment_method"]
@@ -530,17 +604,30 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: boolean
       }
-      create_customer_order: {
-        Args: {
-          p_delivery_address?: string
-          p_delivery_instructions?: string
-          p_fulfillment: string
-          p_items: Json
-          p_recipient_name: string
-          p_recipient_phone: string
-        }
-        Returns: string
-      }
+      create_customer_order:
+        | {
+            Args: {
+              p_delivery_address?: string
+              p_delivery_instructions?: string
+              p_fulfillment: string
+              p_items: Json
+              p_recipient_name: string
+              p_recipient_phone: string
+            }
+            Returns: string
+          }
+        | {
+            Args: {
+              p_delivery_address: string
+              p_delivery_area: string
+              p_delivery_instructions: string
+              p_fulfillment: string
+              p_items: Json
+              p_recipient_name: string
+              p_recipient_phone: string
+            }
+            Returns: string
+          }
       create_driver_invite: {
         Args: { p_email: string; p_token_hash: string }
         Returns: string

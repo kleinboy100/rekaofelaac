@@ -17,8 +17,8 @@ export function OrderAlerts({ alerts: model }: { alerts: ReturnType<typeof useOr
     {model.alertError && <div role="alert" className="order-alert-error">{model.alertError}<Button size="sm" variant="outline" onClick={model.refreshAlerts}>Retry alerts</Button></div>}
     {model.alerts.length > 0 && <div className="order-alert-list" role="log" aria-live="polite" aria-label="Unattended order alerts">
       {model.alerts.map((alert) => <div className="order-alert-row" key={alert.id}>
-        <div><strong>{alert.kind === "new" ? "New order" : "Order update"} · #{alert.order_id.slice(0, 8).toUpperCase()}</strong><span>{orderLabel(alert.order_status)}</span></div>
-        <Button size="sm" variant="outline" disabled={!!model.attendingId} aria-label={`Mark ${alert.kind === "new" ? "new order" : "order update"} ${alert.order_id.slice(0, 8).toUpperCase()} attended`} onClick={() => model.attendAlert(alert.id)}>{model.attendingId === alert.id ? "Saving…" : "Attended"}</Button>
+        <div><strong>{alert.kind === "new" ? "New order" : alert.kind === "message" ? "Order message" : "Order update"} · #{alert.order_id.slice(0, 8).toUpperCase()}</strong><span>{orderLabel(alert.order_status)}</span></div>
+        <Button size="sm" variant="outline" disabled={!!model.attendingId} aria-label={`Mark ${alert.kind === "new" ? "new order" : alert.kind === "message" ? "order message" : "order update"} ${alert.order_id.slice(0, 8).toUpperCase()} attended`} onClick={() => model.attendAlert(alert.id)}>{model.attendingId === alert.id ? "Saving…" : "Attended"}</Button>
       </div>)}
     </div>}
     </PopoverContent>

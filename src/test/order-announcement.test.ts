@@ -6,6 +6,7 @@ describe("Spoken order announcements", () => {
 
   it.each([
     ["new", "pending", "New order received."],
+    ["message", "pending", "New message about your order."],
     ["update", "confirmed", "Order confirmed."],
     ["update", "preparing", "Your order is being prepared."],
     ["update", "ready", "Ready for collection."],
@@ -14,7 +15,7 @@ describe("Spoken order announcements", () => {
     ["update", "delivered", "Order delivered. Customer received the order."],
     ["update", "cancelled", "Order cancelled."],
   ])("announces %s / %s", (kind, status, expected) => {
-    if (kind !== "new" && kind !== "update") throw new Error("Invalid test kind");
+    if (kind !== "new" && kind !== "update" && kind !== "message") throw new Error("Invalid test kind");
     expect(orderAnnouncement(kind, status)).toBe(expected);
   });
 

@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from "react";
-import { useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { getMenuImageUrls } from "@/lib/menu-images.functions";
 import { supabase } from "@/integrations/supabase/client";
 import { lovable } from "@/integrations/lovable";
 import type { Database } from "@/integrations/supabase/types";
+import { deliveryMinimumError } from "@/lib/delivery-utils";
 import { calculateCartSummary, calculateCheckoutTotalCents } from "@/lib/ordering-utils";
 import { fetchOrderingRecords } from "@/components/rekaofela-order-data";
 import { useRekaofelaMenuManagement } from "@/components/rekaofela-menu-management";
@@ -49,12 +50,29 @@ export function useRekaofelaController() {
   const [inviteDraft, setInviteDraft] = useState("");
   const [inviteLink, setInviteLink] = useState("");
 
+  const [deliveryAddress, setDeliveryAddress] = useState("");
+  const [deliveryArea, setDeliveryArea] = useState("");
+  const deliveryZonesQuery = useQuery({
+    queryKey: ["delivery-zones"],
+    queryFn: async () => {
+      const result = await supabase.from("delivery_zones").select("*").eq("is_active", true).order("display_order").order("name");
+      if (result.error) throw new Error("Delivery areas could not load.");
+      return result.data;
+    },
+    staleTime: 60000,
+  });
+  const deliveryZones = deliveryZonesQuery.data ?? [];
+  const selectedDeliveryZone = deliveryZones.find((zone) => zone.name === deliveryArea);
+  const deliveryFee = fulfillment === "delivery" ? selectedDeliveryZone?.fee ?? 0 : 0;
   const cartSummary = useMemo(() => calculateCartSummary(meals, cart), [meals, cart]);
   const cartTotalCents = calculateCheckoutTotalCents(
     cartSummary.totalCents,
     fulfillment,
-    2500,
+    Math.round(deliveryFee * 100),
   );
+  const deliveryError = fulfillment === "delivery"
+    ? !selectedDeliveryZone ? "Choose your delivery area to see the delivery fee." : deliveryMinimumError(cartSummary.totalCents, deliveryFee)
+    : "";
   const mealById = useMemo(() => new Map(meals.map((meal) => [meal.id, meal])), [meals]);
   const selectedMeals = useMemo(
     () => selectCategoryMeals(meals, categories, categoryId),
@@ -365,6 +383,7 @@ export function useRekaofelaController() {
       setNotice("Sign in or create an account to place your order.");
       return;
     }
+    if (deliveryError) { setError(deliveryError); return; }
     const items = Object.entries(cart)
       .filter(([, quantity]) => quantity > 0)
       .map(([menuItemId, quantity]) => ({ menu_item_id: menuItemId, quantity }));
@@ -374,6 +393,8 @@ export function useRekaofelaController() {
     const formData = new FormData(event.currentTarget);
     const checkoutInput: Database["public"]["Functions"]["create_customer_order"]["Args"] = {
       p_items: items,
+      p_delivery_area: orderFulfillment === "delivery" ? deliveryArea : "",
+      p_delivery_address: orderFulfillment === "delivery" ? deliveryAddress.trim() : "",
       p_fulfillment: orderFulfillment,
       p_recipient_name: formText(formData, "recipientName").trim(),
       p_recipient_phone: formText(formData, "recipientPhone").trim(),
@@ -383,7 +404,7 @@ export function useRekaofelaController() {
       checkoutInput.p_delivery_address = formText(formData, "deliveryAddress").trim();
     }
     const result = await supabase.rpc("create_customer_order", checkoutInput);
-    if (result.error) setError(errorMessage(result.error));
+    if (result.error) setError(result.error.message);
     else {
       setCart({});
       setFulfillment("delivery");
@@ -539,6 +560,7 @@ export function useRekaofelaController() {
 
   const isOperator = person?.role === "admin" || person?.role === "driver";
   return {
+    deliveryZones, deliveryZonesQuery, deliveryAddress, setDeliveryAddress, deliveryArea, setDeliveryArea, deliveryFee, deliveryError,
     categories, meals, person, cart, setCart, cartSummary, cartTotalCents, mealById, categoryId, setCategoryId,
     search, setSearch, visibleMeals, fulfillment, setFulfillment, panel, setPanel, adminTab, setAdminTab,
     modal, setModal, authMode, setAuthMode, busy, notice, error, setNotice, setError, loadingMenu,

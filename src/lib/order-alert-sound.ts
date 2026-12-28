@@ -1,6 +1,7 @@
-export type OrderAlertKind = "new" | "update";
+export type OrderAlertKind = "new" | "update" | "message";
 
 export function orderAnnouncement(kind: OrderAlertKind, status: string) {
+  if (kind === "message") return "New message about your order.";
   if (kind === "new") return "New order received.";
   switch (status) {
     case "pending": return "Order received. Waiting for confirmation.";

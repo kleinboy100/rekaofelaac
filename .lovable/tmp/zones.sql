@@ -30,8 +30,7 @@ INSERT INTO public.delivery_zones (name, fee, search_terms, display_order) VALUE
 
 ALTER TABLE public.orders ADD COLUMN delivery_area text;
 
-DROP FUNCTION public.create_customer_order(jsonb, text, text, text, text, text);
-CREATE OR REPLACE FUNCTION public.create_customer_order(p_items jsonb, p_fulfillment text, p_recipient_name text, p_recipient_phone text, p_delivery_address text DEFAULT NULL::text, p_delivery_instructions text DEFAULT ''::text, p_delivery_area text DEFAULT NULL::text)
+CREATE OR REPLACE FUNCTION public.create_customer_order(p_items jsonb, p_fulfillment text, p_recipient_name text, p_recipient_phone text, p_delivery_address text, p_delivery_instructions text, p_delivery_area text)
  RETURNS uuid
  LANGUAGE plpgsql
  SECURITY DEFINER
@@ -78,6 +77,20 @@ END;
 $function$;
 REVOKE ALL ON FUNCTION public.create_customer_order(jsonb, text, text, text, text, text, text) FROM PUBLIC, anon;
 GRANT EXECUTE ON FUNCTION public.create_customer_order(jsonb, text, text, text, text, text, text) TO authenticated;
+
+CREATE OR REPLACE FUNCTION public.create_customer_order(p_items jsonb, p_fulfillment text, p_recipient_name text, p_recipient_phone text, p_delivery_address text DEFAULT NULL::text, p_delivery_instructions text DEFAULT ''::text)
+RETURNS uuid LANGUAGE plpgsql SECURITY DEFINER SET search_path TO '' AS $compat$
+DECLARE v_area text; v_matches integer;
+BEGIN
+  IF p_fulfillment = 'delivery' THEN
+    SELECT min(z.name), count(*) INTO v_area, v_matches FROM public.delivery_zones z
+    WHERE z.is_active AND EXISTS (SELECT 1 FROM unnest(z.search_terms) term WHERE lower(COALESCE(p_delivery_address, '')) ~ ('\m' || term || '\M'));
+    IF v_matches <> 1 THEN RAISE EXCEPTION 'Choose your delivery area in the updated checkout before placing an order.'; END IF;
+  END IF;
+  RETURN public.create_customer_order(p_items, p_fulfillment, p_recipient_name, p_recipient_phone, p_delivery_address, p_delivery_instructions, v_area);
+END;
+$compat$;
+COMMENT ON FUNCTION public.create_customer_order(jsonb, text, text, text, text, text) IS 'Compatibility entry point for previously deployed checkout; delegates area fees and minimum to the current checkout.';
 
 CREATE TABLE public.order_messages (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),

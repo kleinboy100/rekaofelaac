@@ -78,6 +78,13 @@
       "when": 1798363900354,
       "tag": "0010_rekaofela_any_signed_in_account_can_order",
       "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1798443067294,
+      "tag": "0011_delivery_areas_and_order_messages",
+      "breakpoints": true
     }
   ]
 }

@@ -37,9 +37,14 @@ describe("calculateCartSummary", () => {
     ).toEqual({ itemCount: 2, totalCents: 2000 });
   });
 
-  it("adds the flat R25 delivery fee only for delivery checkout", () => {
-    expect(calculateCheckoutTotalCents(35690, "delivery", 2500)).toBe(38190);
-    expect(calculateCheckoutTotalCents(35690, "collection", 2500)).toBe(35690);
-    expect(calculateCheckoutTotalCents(0, "delivery", 2500)).toBe(0);
+  it("adds the selected area fee only for delivery checkout", () => {
+    expect(calculateCheckoutTotalCents(35690, "delivery", 3500)).toBe(39190);
+    expect(calculateCheckoutTotalCents(35690, "collection", 3500)).toBe(35690);
+    expect(calculateCheckoutTotalCents(0, "delivery", 3500)).toBe(0);
+    expect(calculateCheckoutTotalCents(15000, "delivery", 4500)).toBe(19500);
+    expect(calculateCheckoutTotalCents(15000, "delivery", 6500)).toBe(21500);
+    expect(calculateCheckoutTotalCents(15000, "delivery", 8500)).toBe(23500);
+    expect(calculateCheckoutTotalCents(15000, "delivery", 9500)).toBe(24500);
+    expect(calculateCheckoutTotalCents(15000, "delivery", 11000)).toBe(26000);
   });
 });

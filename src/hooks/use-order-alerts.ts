@@ -64,7 +64,7 @@ export function useOrderAlerts(personId: string | undefined) {
     };
   }, [personId, refreshAlerts, invalidateRequests]);
 
-  const alarmKind = alerts.some((alert) => alert.kind === "new") ? "new" : "update";
+  const alarmKind = alerts.some((alert) => alert.kind === "new") ? "new" : alerts.some((alert) => alert.kind === "message") ? "message" : "update";
   const activeAlert = alerts.find((alert) => alert.kind === alarmKind);
   const alarmStatus = activeAlert?.order_status ?? "pending";
   const alarmId = activeAlert?.id;
