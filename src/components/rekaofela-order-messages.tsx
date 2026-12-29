@@ -35,7 +35,7 @@ function OrderConversation({ order }: { order: Order }) {
       if (result.error) throw new Error("Messages could not load. Please retry.");
       return result.data;
     },
-    getNextPageParam: (lastPage, pages) => lastPage.length === 50 ? pages.reduce((count, page) => count + page.length, 0) : undefined,
+    getNextPageParam: (lastPage, pages) => lastPage.length > 0 ? pages.reduce((count, page) => count + page.length, 0) : undefined,
   });
   const send = useMutation({
     mutationFn: async (body: string) => {

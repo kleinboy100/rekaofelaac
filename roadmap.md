@@ -8,4 +8,4 @@
 - Netlify: after the first deploy, the owner adds the Netlify address (ending in `/**`) to the allowed Redirect URLs in Users → Settings → Advanced; Google sign-in on Netlify is untested until then.
 - App Store / Google Play: needs a native phone app added to this project; waits on the owner's go-ahead.
 
-- In progress: area-based delivery fees, R150 delivery minimum, address suggestions, and private order messages.
+- Live verification of order creation and customer/kitchen message delivery waits on an approved signed-in test account. Delivery calculations and both conversation screens passed desktop/phone checks with simulated order data.

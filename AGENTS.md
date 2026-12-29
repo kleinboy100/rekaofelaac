@@ -53,3 +53,6 @@ Common findings:
 - Persist order alerts in Lovable Cloud via order-change triggers, with recipient-scoped access and acknowledgements, so unattended alerts survive reloads without exposing other users’ orders.
 
 - Keep the web app deployable on Netlify from this repo (`netlify.toml`, Nitro auto-detects Netlify): no server code may require the service role key or server-only env vars, and images the app ships are bundled files rather than `/__l5e` asset pointers, because neither exists outside Lovable hosting.
+
+- Keep area delivery fees in Lovable Cloud and enforce them, including the minimum meal subtotal, inside order creation; client-side quotes alone cannot protect transaction totals.
+- Keep order conversations in recipient-scoped Cloud tables with filtered realtime subscriptions; only the ordering customer and kitchen administrators may read and send messages.

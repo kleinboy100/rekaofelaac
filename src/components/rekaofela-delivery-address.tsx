@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { suggestDeliveryZones, type DeliveryZone } from "@/lib/delivery-utils";
+import { completeDeliveryAddress, suggestDeliveryZones, type DeliveryZone } from "@/lib/delivery-utils";
 import { money } from "@/components/rekaofela-model";
 
 export function DeliveryAddress({ address, onAddress, area, onArea, zones, loading, failed, onRetry }: {
@@ -13,17 +13,15 @@ export function DeliveryAddress({ address, onAddress, area, onArea, zones, loadi
   const suggestions = suggestDeliveryZones(zones, address);
   function chooseArea(name: string) {
     onArea(name);
-    const normalized = address.trim();
     const zone = zones.find((row) => row.name === name);
-    const alreadyPresent = zone?.search_terms.some((term) => normalized.toLowerCase().includes(term));
-    onAddress(alreadyPresent ? normalized : [normalized, name].filter(Boolean).join(", "));
+    if (zone) onAddress(completeDeliveryAddress(address, zone));
     setFocused(false);
   }
-  return <div className="delivery-address-fields">
+  return <div className="delivery-address-fields" onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget)) setFocused(false); }}>
     <label htmlFor="delivery-address">Delivery address</label>
     <Input id="delivery-address" name="deliveryAddress" autoComplete="street-address" value={address}
       onChange={(event) => { onAddress(event.target.value); onArea(""); setFocused(true); }}
-      onFocus={() => setFocused(true)} onBlur={() => setFocused(false)}
+      onFocus={() => setFocused(true)}
       maxLength={500} required placeholder="Street number, street and area" aria-describedby="delivery-address-help" />
     {focused && address.trim().length >= 2 && suggestions.length > 0 && <div className="delivery-suggestions" aria-label="Delivery address suggestions">
       {suggestions.map((zone) => <button key={zone.name} type="button" onMouseDown={(event) => event.preventDefault()} onClick={() => chooseArea(zone.name)}>
