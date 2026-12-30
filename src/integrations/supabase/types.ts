@@ -57,6 +57,54 @@ export type Database = {
           },
         ]
       }
+      delivery_quotes: {
+        Row: {
+          address: string
+          created_at: string
+          customer_id: string
+          distance_meters: number
+          expires_at: string
+          fee: number
+          id: string
+          latitude: number
+          longitude: number
+          used_at: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          address: string
+          created_at?: string
+          customer_id: string
+          distance_meters: number
+          expires_at: string
+          fee: number
+          id?: string
+          latitude: number
+          longitude: number
+          used_at?: string | null
+        }
+        Update: {
+          address?: string
+          created_at?: string
+          customer_id?: string
+          distance_meters?: number
+          expires_at?: string
+          fee?: number
+          id?: string
+          latitude?: number
+          longitude?: number
+          used_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "delivery_quotes_customer_id_fkey"
+            columns: ["customer_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       delivery_zones: {
         Row: {
           created_at: string
@@ -373,6 +421,22 @@ export type Database = {
           },
         ]
       }
+      order_service_guard: {
+        Row: {
+          id: boolean
+          secret_hash: string
+        }
+        ComputedFields: never
+        Insert: {
+          id?: boolean
+          secret_hash: string
+        }
+        Update: {
+          id?: boolean
+          secret_hash?: string
+        }
+        Relationships: []
+      }
       orders: {
         Row: {
           assigned_driver_id: string | null
@@ -381,10 +445,15 @@ export type Database = {
           customer_received_at: string | null
           delivery_address: string | null
           delivery_area: string | null
+          delivery_distance_meters: number | null
           delivery_fee: number
           delivery_instructions: string
+          delivery_latitude: number | null
+          delivery_longitude: number | null
           fulfillment: Database["public"]["Enums"]["fulfillment_method"]
           id: string
+          online_payment_status: string
+          payment_provider: string
           picked_up_at: string | null
           recipient_name: string
           recipient_phone: string
@@ -392,6 +461,8 @@ export type Database = {
           subtotal: number
           total: number
           updated_at: string
+          yoco_checkout_id: string | null
+          yoco_redirect_url: string | null
         }
         ComputedFields: never
         Insert: {
@@ -401,10 +472,15 @@ export type Database = {
           customer_received_at?: string | null
           delivery_address?: string | null
           delivery_area?: string | null
+          delivery_distance_meters?: number | null
           delivery_fee?: number
           delivery_instructions?: string
+          delivery_latitude?: number | null
+          delivery_longitude?: number | null
           fulfillment: Database["public"]["Enums"]["fulfillment_method"]
           id?: string
+          online_payment_status?: string
+          payment_provider?: string
           picked_up_at?: string | null
           recipient_name: string
           recipient_phone: string
@@ -412,6 +488,8 @@ export type Database = {
           subtotal: number
           total: number
           updated_at?: string
+          yoco_checkout_id?: string | null
+          yoco_redirect_url?: string | null
         }
         Update: {
           assigned_driver_id?: string | null
@@ -420,10 +498,15 @@ export type Database = {
           customer_received_at?: string | null
           delivery_address?: string | null
           delivery_area?: string | null
+          delivery_distance_meters?: number | null
           delivery_fee?: number
           delivery_instructions?: string
+          delivery_latitude?: number | null
+          delivery_longitude?: number | null
           fulfillment?: Database["public"]["Enums"]["fulfillment_method"]
           id?: string
+          online_payment_status?: string
+          payment_provider?: string
           picked_up_at?: string | null
           recipient_name?: string
           recipient_phone?: string
@@ -431,6 +514,8 @@ export type Database = {
           subtotal?: number
           total?: number
           updated_at?: string
+          yoco_checkout_id?: string | null
+          yoco_redirect_url?: string | null
         }
         Relationships: [
           {
@@ -565,6 +650,43 @@ export type Database = {
           },
         ]
       }
+      shop_integrations: {
+        Row: {
+          id: boolean
+          latitude: number | null
+          longitude: number | null
+          restaurant_address: string
+          updated_at: string
+          webhook_ciphertext: string | null
+          webhook_url: string | null
+          yoco_ciphertext: string | null
+          yoco_mode: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          id?: boolean
+          latitude?: number | null
+          longitude?: number | null
+          restaurant_address?: string
+          updated_at?: string
+          webhook_ciphertext?: string | null
+          webhook_url?: string | null
+          yoco_ciphertext?: string | null
+          yoco_mode?: string | null
+        }
+        Update: {
+          id?: boolean
+          latitude?: number | null
+          longitude?: number | null
+          restaurant_address?: string
+          updated_at?: string
+          webhook_ciphertext?: string | null
+          webhook_url?: string | null
+          yoco_ciphertext?: string | null
+          yoco_mode?: string | null
+        }
+        Relationships: []
+      }
       user_roles: {
         Row: {
           created_at: string
@@ -581,6 +703,25 @@ export type Database = {
           created_at?: string
           role?: Database["public"]["Enums"]["app_role"]
           user_id?: string
+        }
+        Relationships: []
+      }
+      yoco_events: {
+        Row: {
+          checkout_id: string
+          created_at: string
+          id: string
+        }
+        ComputedFields: never
+        Insert: {
+          checkout_id: string
+          created_at?: string
+          id: string
+        }
+        Update: {
+          checkout_id?: string
+          created_at?: string
+          id?: string
         }
         Relationships: []
       }
@@ -668,8 +809,8 @@ export type Database = {
         | "picked_up"
         | "delivered"
         | "cancelled"
-      payment_method: "cash_on_delivery"
-      payment_status: "awaiting_collection" | "collected"
+      payment_method: "cash_on_delivery" | "yoco"
+      payment_status: "awaiting_collection" | "collected" | "pending" | "paid"
       reservation_status: "pending" | "confirmed" | "cancelled" | "fulfilled"
     }
     CompositeTypes: {
@@ -818,8 +959,8 @@ export const Constants = {
         "delivered",
         "cancelled",
       ],
-      payment_method: ["cash_on_delivery"],
-      payment_status: ["awaiting_collection", "collected"],
+      payment_method: ["cash_on_delivery", "yoco"],
+      payment_status: ["awaiting_collection", "collected", "pending", "paid"],
       reservation_status: ["pending", "confirmed", "cancelled", "fulfilled"],
     },
   },

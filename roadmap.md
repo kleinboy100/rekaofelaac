@@ -9,3 +9,7 @@
 - App Store / Google Play: needs a native phone app added to this project; waits on the owner's go-ahead.
 
 - Live verification of order creation and customer/kitchen message delivery waits on an approved signed-in test account. Delivery calculations and both conversation screens passed desktop/phone checks with simulated order data.
+
+- Replace area pricing with Mapbox address search and verified R9/km driving quotes from Matlosana Mall, N12, Klerksdorp.
+- Add encrypted kitchen Yoco configuration, online checkout and verified payment handling; live checks wait on real Yoco keys.
+- Add installable PWA metadata and icons; Google Play phone app shares website menu, accounts and orders; scaffold and connect it after web checkout.
