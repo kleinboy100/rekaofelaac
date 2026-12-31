@@ -10,33 +10,102 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as ApiPublicAddressSearchRouteImport } from './routes/api/public/address-search'
+import { Route as ApiPublicDeliveryQuoteRouteImport } from './routes/api/public/delivery-quote'
+import { Route as ApiPublicYocoCheckoutRouteImport } from './routes/api/public/yoco-checkout'
+import { Route as ApiPublicYocoSettingsRouteImport } from './routes/api/public/yoco-settings'
+import { Route as ApiPublicYocoWebhookRouteImport } from './routes/api/public/yoco-webhook'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicAddressSearchRoute = ApiPublicAddressSearchRouteImport.update({
+  id: '/api/public/address-search',
+  path: '/api/public/address-search',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicDeliveryQuoteRoute = ApiPublicDeliveryQuoteRouteImport.update({
+  id: '/api/public/delivery-quote',
+  path: '/api/public/delivery-quote',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicYocoCheckoutRoute = ApiPublicYocoCheckoutRouteImport.update({
+  id: '/api/public/yoco-checkout',
+  path: '/api/public/yoco-checkout',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicYocoSettingsRoute = ApiPublicYocoSettingsRouteImport.update({
+  id: '/api/public/yoco-settings',
+  path: '/api/public/yoco-settings',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicYocoWebhookRoute = ApiPublicYocoWebhookRouteImport.update({
+  id: '/api/public/yoco-webhook',
+  path: '/api/public/yoco-webhook',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/api/public/address-search': typeof ApiPublicAddressSearchRoute
+  '/api/public/delivery-quote': typeof ApiPublicDeliveryQuoteRoute
+  '/api/public/yoco-checkout': typeof ApiPublicYocoCheckoutRoute
+  '/api/public/yoco-settings': typeof ApiPublicYocoSettingsRoute
+  '/api/public/yoco-webhook': typeof ApiPublicYocoWebhookRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/api/public/address-search': typeof ApiPublicAddressSearchRoute
+  '/api/public/delivery-quote': typeof ApiPublicDeliveryQuoteRoute
+  '/api/public/yoco-checkout': typeof ApiPublicYocoCheckoutRoute
+  '/api/public/yoco-settings': typeof ApiPublicYocoSettingsRoute
+  '/api/public/yoco-webhook': typeof ApiPublicYocoWebhookRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/api/public/address-search': typeof ApiPublicAddressSearchRoute
+  '/api/public/delivery-quote': typeof ApiPublicDeliveryQuoteRoute
+  '/api/public/yoco-checkout': typeof ApiPublicYocoCheckoutRoute
+  '/api/public/yoco-settings': typeof ApiPublicYocoSettingsRoute
+  '/api/public/yoco-webhook': typeof ApiPublicYocoWebhookRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths:
+    | '/'
+    | '/api/public/address-search'
+    | '/api/public/delivery-quote'
+    | '/api/public/yoco-checkout'
+    | '/api/public/yoco-settings'
+    | '/api/public/yoco-webhook'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to:
+    | '/'
+    | '/api/public/address-search'
+    | '/api/public/delivery-quote'
+    | '/api/public/yoco-checkout'
+    | '/api/public/yoco-settings'
+    | '/api/public/yoco-webhook'
+  id:
+    | '__root__'
+    | '/'
+    | '/api/public/address-search'
+    | '/api/public/delivery-quote'
+    | '/api/public/yoco-checkout'
+    | '/api/public/yoco-settings'
+    | '/api/public/yoco-webhook'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  ApiPublicAddressSearchRoute: typeof ApiPublicAddressSearchRoute
+  ApiPublicDeliveryQuoteRoute: typeof ApiPublicDeliveryQuoteRoute
+  ApiPublicYocoCheckoutRoute: typeof ApiPublicYocoCheckoutRoute
+  ApiPublicYocoSettingsRoute: typeof ApiPublicYocoSettingsRoute
+  ApiPublicYocoWebhookRoute: typeof ApiPublicYocoWebhookRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -48,11 +117,51 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/address-search': {
+      id: '/api/public/address-search'
+      path: '/api/public/address-search'
+      fullPath: '/api/public/address-search'
+      preLoaderRoute: typeof ApiPublicAddressSearchRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/delivery-quote': {
+      id: '/api/public/delivery-quote'
+      path: '/api/public/delivery-quote'
+      fullPath: '/api/public/delivery-quote'
+      preLoaderRoute: typeof ApiPublicDeliveryQuoteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/yoco-checkout': {
+      id: '/api/public/yoco-checkout'
+      path: '/api/public/yoco-checkout'
+      fullPath: '/api/public/yoco-checkout'
+      preLoaderRoute: typeof ApiPublicYocoCheckoutRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/yoco-settings': {
+      id: '/api/public/yoco-settings'
+      path: '/api/public/yoco-settings'
+      fullPath: '/api/public/yoco-settings'
+      preLoaderRoute: typeof ApiPublicYocoSettingsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/yoco-webhook': {
+      id: '/api/public/yoco-webhook'
+      path: '/api/public/yoco-webhook'
+      fullPath: '/api/public/yoco-webhook'
+      preLoaderRoute: typeof ApiPublicYocoWebhookRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  ApiPublicAddressSearchRoute: ApiPublicAddressSearchRoute,
+  ApiPublicDeliveryQuoteRoute: ApiPublicDeliveryQuoteRoute,
+  ApiPublicYocoCheckoutRoute: ApiPublicYocoCheckoutRoute,
+  ApiPublicYocoSettingsRoute: ApiPublicYocoSettingsRoute,
+  ApiPublicYocoWebhookRoute: ApiPublicYocoWebhookRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

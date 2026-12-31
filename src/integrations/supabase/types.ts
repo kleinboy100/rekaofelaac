@@ -745,6 +745,16 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: boolean
       }
+      confirm_yoco_payment: {
+        Args: {
+          p_amount: number
+          p_checkout_id: string
+          p_event_id: string
+          p_mode: string
+          p_secret: string
+        }
+        Returns: boolean
+      }
       create_customer_order:
         | {
             Args: {
@@ -769,6 +779,18 @@ export type Database = {
             }
             Returns: string
           }
+      create_distance_order: {
+        Args: {
+          p_delivery_instructions: string
+          p_fulfillment: string
+          p_items: Json
+          p_payment_provider: string
+          p_quote_id: string
+          p_recipient_name: string
+          p_recipient_phone: string
+        }
+        Returns: string
+      }
       create_driver_invite: {
         Args: { p_email: string; p_token_hash: string }
         Returns: string
@@ -781,7 +803,67 @@ export type Database = {
         Returns: boolean
       }
       is_staff_manager: { Args: Record<PropertyKey, never>; Returns: boolean }
+      issue_delivery_quote: {
+        Args: {
+          p_address: string
+          p_distance_meters: number
+          p_latitude: number
+          p_longitude: number
+          p_secret: string
+        }
+        Returns: {
+          address: string
+          created_at: string
+          customer_id: string
+          distance_meters: number
+          expires_at: string
+          fee: number
+          id: string
+          latitude: number
+          longitude: number
+          used_at: string | null
+        }
+        SetofOptions: {
+          from: "*"
+          to: "delivery_quotes"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
+      online_payments_available: {
+        Args: Record<PropertyKey, never>
+        Returns: boolean
+      }
+      read_shop_integration: {
+        Args: { p_secret: string }
+        Returns: {
+          id: boolean
+          latitude: number | null
+          longitude: number | null
+          restaurant_address: string
+          updated_at: string
+          webhook_ciphertext: string | null
+          webhook_url: string | null
+          yoco_ciphertext: string | null
+          yoco_mode: string | null
+        }[]
+        SetofOptions: {
+          from: "*"
+          to: "shop_integrations"
+          isOneToOne: false
+          isSetofReturn: true
+        }
+      }
       redeem_driver_invite: { Args: { p_token_hash: string }; Returns: boolean }
+      save_yoco_checkout: {
+        Args: {
+          p_checkout_id: string
+          p_order_id: string
+          p_redirect_url: string
+          p_secret: string
+        }
+        Returns: boolean
+      }
       transition_order: {
         Args: {
           p_next_status: Database["public"]["Enums"]["order_status"]
@@ -789,6 +871,7 @@ export type Database = {
         }
         Returns: boolean
       }
+      verify_order_service: { Args: { p_secret: string }; Returns: boolean }
     }
     Enums: {
       app_role: "customer" | "driver" | "admin"

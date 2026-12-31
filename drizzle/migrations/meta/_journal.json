@@ -92,6 +92,20 @@
       "when": 1798622823256,
       "tag": "0012_distance_quotes_and_yoco_settings",
       "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1798693459108,
+      "tag": "0013_verified_distance_checkout_and_yoco_payments",
+      "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "7",
+      "when": 1798693578172,
+      "tag": "0014_online_payment_availability",
+      "breakpoints": true
     }
   ]
 }

@@ -3489,3 +3489,5 @@
 .order-chat-message p { margin-top: 6px; white-space: pre-wrap; overflow-wrap: anywhere; }
 .order-chat-form { display: grid; gap: 8px; }
 .order-chat-form > button { justify-self: end; }
+.delivery-suggestions button span { display: inline-flex; align-items: center; gap: 6px; min-width: 0; }
+.delivery-quote { display: flex; align-items: center; gap: 6px; margin: 0; font-size: 12px; font-weight: 600; color: var(--reka-forest-dark); }

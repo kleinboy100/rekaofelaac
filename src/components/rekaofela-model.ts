@@ -20,7 +20,7 @@ export function canOpenWorkspace(role: Role | undefined, panel: Panel) {
   return panel === "customer" || (panel === "admin" && role === "admin") || (panel === "driver" && role === "driver");
 }
 export type Modal = "account" | "cart" | "reservation" | "profile" | null;
-export type AdminTab = "overview" | "kitchen" | "menu" | "drivers" | "history";
+export type AdminTab = "overview" | "kitchen" | "menu" | "drivers" | "history" | "payments";
 export type AuthMode = "sign-in" | "create-account";
 export type MealDraft = { name: string; description: string; price: string; category_id: string };
 
@@ -65,4 +65,8 @@ export function bytesToBase64Url(bytes: Uint8Array) {
   let binary = "";
   for (const byte of bytes) binary += String.fromCharCode(byte);
   return btoa(binary).replaceAll("+", "-").replaceAll("/", "_").replace(/=+$/, "");
+}
+export function paymentLabel(order: Pick<Order, "payment_provider" | "online_payment_status">) {
+  if (order.payment_provider !== "yoco") return "cash on delivery";
+  return order.online_payment_status === "paid" ? "paid online" : "awaiting online payment";
 }

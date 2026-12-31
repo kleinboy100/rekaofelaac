@@ -4,8 +4,10 @@ import { RekaofelaApp } from "@/components/rekaofela-app";
 // The home route ships no og:image, so serve-time hosting can inject the
 // project's social preview (explicit og:image or latest screenshot).
 export const Route = createFileRoute("/")({
-  validateSearch: (search: Record<string, unknown>): { adminMealSearch?: string } =>
-    typeof search["adminMealSearch"] === "string" ? { adminMealSearch: search["adminMealSearch"] } : {},
+  validateSearch: (search: Record<string, unknown>): { adminMealSearch?: string; payment?: string } => ({
+    ...(typeof search["adminMealSearch"] === "string" ? { adminMealSearch: search["adminMealSearch"] } : {}),
+    ...(typeof search["payment"] === "string" ? { payment: search["payment"] } : {}),
+  }),
   component: Index,
   head: () => ({
     meta: [

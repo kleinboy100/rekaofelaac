@@ -1,0 +1,2 @@
+CREATE FUNCTION public.online_payments_available() RETURNS boolean LANGUAGE sql STABLE SECURITY DEFINER SET search_path='' AS $$ SELECT EXISTS(SELECT 1 FROM public.shop_integrations WHERE yoco_ciphertext IS NOT NULL AND webhook_ciphertext IS NOT NULL); $$;
+REVOKE ALL ON FUNCTION public.online_payments_available() FROM PUBLIC; GRANT EXECUTE ON FUNCTION public.online_payments_available() TO anon, authenticated;

@@ -7,6 +7,8 @@ import { supabase } from "@/integrations/supabase/client";
 import { lovable } from "@/integrations/lovable";
 import type { Database } from "@/integrations/supabase/types";
 import { deliveryMinimumError } from "@/lib/delivery-utils";
+import { callShop, type DeliveryQuote } from "@/lib/shop-api";
+import { z } from "zod";
 import { calculateCartSummary, calculateCheckoutTotalCents } from "@/lib/ordering-utils";
 import { fetchOrderingRecords } from "@/components/rekaofela-order-data";
 import { useRekaofelaMenuManagement } from "@/components/rekaofela-menu-management";
@@ -51,19 +53,19 @@ export function useRekaofelaController() {
   const [inviteLink, setInviteLink] = useState("");
 
   const [deliveryAddress, setDeliveryAddress] = useState("");
-  const [deliveryArea, setDeliveryArea] = useState("");
-  const deliveryZonesQuery = useQuery({
-    queryKey: ["delivery-zones"],
+  const [deliveryQuote, setDeliveryQuote] = useState<DeliveryQuote | null>(null);
+  const [paymentProvider, setPaymentProvider] = useState<"cash_on_delivery" | "yoco">("cash_on_delivery");
+  const onlinePaymentsQuery = useQuery({
+    queryKey: ["online-payments-available"],
     queryFn: async () => {
-      const result = await supabase.from("delivery_zones").select("*").eq("is_active", true).order("display_order").order("name");
-      if (result.error) throw new Error("Delivery areas could not load.");
+      const result = await supabase.rpc("online_payments_available");
+      if (result.error) throw new Error("Payment options could not load.");
       return result.data;
     },
     staleTime: 60000,
   });
-  const deliveryZones = deliveryZonesQuery.data ?? [];
-  const selectedDeliveryZone = deliveryZones.find((zone) => zone.name === deliveryArea);
-  const deliveryFee = fulfillment === "delivery" ? selectedDeliveryZone?.fee ?? 0 : 0;
+  const onlinePaymentsAvailable = onlinePaymentsQuery.data === true;
+  const deliveryFee = fulfillment === "delivery" ? deliveryQuote?.fee ?? 0 : 0;
   const cartSummary = useMemo(() => calculateCartSummary(meals, cart), [meals, cart]);
   const cartTotalCents = calculateCheckoutTotalCents(
     cartSummary.totalCents,
@@ -71,7 +73,7 @@ export function useRekaofelaController() {
     Math.round(deliveryFee * 100),
   );
   const deliveryError = fulfillment === "delivery"
-    ? !selectedDeliveryZone ? "Choose your delivery area to see the delivery fee." : deliveryMinimumError(cartSummary.totalCents, deliveryFee)
+    ? !deliveryQuote ? "Choose your address from the suggestions to see the delivery fee." : deliveryMinimumError(cartSummary.totalCents, deliveryFee)
     : "";
   const mealById = useMemo(() => new Map(meals.map((meal) => [meal.id, meal])), [meals]);
   const selectedMeals = useMemo(
@@ -142,6 +144,14 @@ export function useRekaofelaController() {
         phone: profile.phone || (typeof data.user.user_metadata["phone"] === "string" ? data.user.user_metadata["phone"] : ""),
       });
     }
+  }, []);
+
+  useEffect(() => {
+    const outcome = new URLSearchParams(window.location.search).get("payment");
+    if (!outcome) return;
+    if (outcome === "success") setNotice("Thank you. Your payment is being confirmed and will show under Recent orders shortly.");
+    else setError(outcome === "cancelled" ? "Payment was cancelled. Your order is saved; use Pay now under Recent orders to finish." : "The payment did not go through. Use Pay now under Recent orders to try again.");
+    window.history.replaceState({}, "", window.location.pathname);
   }, []);
 
   const refreshOperationalData = useCallback(async (role: Role) => {
@@ -375,6 +385,18 @@ export function useRekaofelaController() {
     setBusy(false);
   }
 
+  async function startOnlinePayment(orderId: string) {
+    try {
+      const checkout = z.object({ redirectUrl: z.url() }).parse(await callShop("yoco-checkout", { orderId }));
+      window.location.assign(checkout.redirectUrl);
+      return true;
+    } catch (paymentError) {
+      setError(`Your order is saved, but the payment page could not open. ${paymentError instanceof Error ? paymentError.message : ""} Use Pay now under Recent orders to try again.`);
+      setBusy(false);
+      return false;
+    }
+  }
+
   async function handleCheckout(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!person) {
@@ -391,26 +413,30 @@ export function useRekaofelaController() {
     beginOperation();
     setBusy(true);
     const formData = new FormData(event.currentTarget);
-    const checkoutInput: Database["public"]["Functions"]["create_customer_order"]["Args"] = {
+    const provider = onlinePaymentsAvailable ? paymentProvider : "cash_on_delivery";
+    const checkoutInput: Database["public"]["Functions"]["create_distance_order"]["Args"] = {
       p_items: items,
-      p_delivery_area: orderFulfillment === "delivery" ? deliveryArea : "",
-      p_delivery_address: orderFulfillment === "delivery" ? deliveryAddress.trim() : "",
       p_fulfillment: orderFulfillment,
       p_recipient_name: formText(formData, "recipientName").trim(),
       p_recipient_phone: formText(formData, "recipientPhone").trim(),
       p_delivery_instructions: formText(formData, "deliveryInstructions").trim(),
+      p_payment_provider: provider,
+      // Collection orders carry no delivery quote; the placeholder is ignored for them.
+      p_quote_id: orderFulfillment === "delivery" && deliveryQuote ? deliveryQuote.id : "00000000-0000-0000-0000-000000000000",
     };
-    if (orderFulfillment === "delivery") {
-      checkoutInput.p_delivery_address = formText(formData, "deliveryAddress").trim();
-    }
-    const result = await supabase.rpc("create_customer_order", checkoutInput);
+    const result = await supabase.rpc("create_distance_order", checkoutInput);
     if (result.error) setError(result.error.message);
     else {
       setCart({});
       setFulfillment("delivery");
+      setDeliveryQuote(null);
+      setDeliveryAddress("");
       setModal(null);
       setPanel("customer");
-      setNotice(`Order placed. Your order number is ${result.data.slice(0, 8).toUpperCase()}. ${orderFulfillment === "delivery" ? "Pay in cash when it arrives." : "Pay in cash when collecting."}`);
+      if (provider === "yoco") {
+        const paid = await startOnlinePayment(result.data);
+        if (paid) return;
+      } else setNotice(`Order placed. Your order number is ${result.data.slice(0, 8).toUpperCase()}. ${orderFulfillment === "delivery" ? "Pay in cash when it arrives." : "Pay in cash when collecting."}`);
       await refreshOperationalData(person.role);
     }
     setBusy(false);
@@ -560,7 +586,8 @@ export function useRekaofelaController() {
 
   const isOperator = person?.role === "admin" || person?.role === "driver";
   return {
-    deliveryZones, deliveryZonesQuery, deliveryAddress, setDeliveryAddress, deliveryArea, setDeliveryArea, deliveryFee, deliveryError,
+    deliveryAddress, setDeliveryAddress, deliveryQuote, setDeliveryQuote, deliveryFee, deliveryError,
+    paymentProvider, setPaymentProvider, onlinePaymentsAvailable, startOnlinePayment,
     categories, meals, person, cart, setCart, cartSummary, cartTotalCents, mealById, categoryId, setCategoryId,
     search, setSearch, visibleMeals, fulfillment, setFulfillment, panel, setPanel, adminTab, setAdminTab,
     modal, setModal, authMode, setAuthMode, busy, notice, error, setNotice, setError, loadingMenu,

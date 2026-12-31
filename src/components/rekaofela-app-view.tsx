@@ -1,5 +1,5 @@
 import {
-  ArrowRight, Bike, CalendarDays, Check, ChefHat, ChevronRight, CircleDollarSign, Clock3,
+  ArrowRight, Bike, CalendarDays, Check, ChefHat, ChevronRight, CircleDollarSign, Clock3, CreditCard,
   LogOut, Minus, PackageCheck, Plus, Search, ShieldCheck, ShoppingBag, ShoppingCart,
   Truck, UserRound, UtensilsCrossed, X,
 } from "lucide-react";
@@ -11,6 +11,7 @@ import { Textarea } from "@/components/ui/textarea";
 import logoUrl from "@/assets/rekaofela-logo.jpg";
 import { AdminPanel, CustomerOrderCard, DriverPanel, GoogleMark } from "@/components/rekaofela-workspaces";
 import { money, roleName } from "@/components/rekaofela-model";
+import { formatKilometres } from "@/lib/delivery-utils";
 import type { ReKaofelaControllerModel } from "@/components/rekaofela-controller";
 import { OrderAlerts } from "@/components/rekaofela-order-alerts";
 import { DeliveryAddress } from "@/components/rekaofela-delivery-address";
@@ -98,7 +99,7 @@ export function RekaofelaAppView({ app }: { app: ReKaofelaControllerModel }) {
 
         <section className="account-nudge"><span className="nudge-icon"><Clock3 size={20} /></span><div><strong>Your meals, all in one place</strong><span>Sign in to track an order and save your details for next time.</span></div><Button variant="outline" onClick={() => setModal(person ? "profile" : "account")}>{person ? "My account" : "Sign in"}<ChevronRight size={15} /></Button></section>
 
-        {person && <section className="customer-orders" id="orders"><div className="section-heading"><div><p className="eyebrow">Your kitchen journey</p><h2>Recent orders</h2></div><span className="menu-count">{customerOrders.length} orders</span></div>{customerOrders.length === 0 ? <div className="empty-orders">Your order history will appear here after you place your first order.</div> : <div className="order-history-list">{customerOrders.map((order) => <CustomerOrderCard key={order.id} order={order} />)}</div>}</section>}
+        {person && <section className="customer-orders" id="orders"><div className="section-heading"><div><p className="eyebrow">Your kitchen journey</p><h2>Recent orders</h2></div><span className="menu-count">{customerOrders.length} orders</span></div>{customerOrders.length === 0 ? <div className="empty-orders">Your order history will appear here after you place your first order.</div> : <div className="order-history-list">{customerOrders.map((order) => <CustomerOrderCard key={order.id} order={order} onPay={app.startOnlinePayment} />)}</div>}</section>}
       </main>}
 
       {panel === "admin" && person?.role === "admin" && <AdminPanel
@@ -152,16 +153,17 @@ export function RekaofelaAppView({ app }: { app: ReKaofelaControllerModel }) {
             {cartSummary.itemCount === 0 ? <div className="cart-empty"><ShoppingBag size={28} /><strong>Your basket is waiting</strong><span>Explore the menu and add your favourites.</span><Button variant="outline" onClick={() => setModal(null)}>Back to menu</Button></div> : <>
               <div className="checkout-fulfillment"><button type="button" className={fulfillment === "delivery" ? "checkout-choice active" : "checkout-choice"} onClick={() => setFulfillment("delivery")}><Truck size={17} /><span>Delivery</span></button><button type="button" className={fulfillment === "collection" ? "checkout-choice active" : "checkout-choice"} onClick={() => setFulfillment("collection")}><ShoppingBag size={17} /><span>Collection</span></button></div>
               <div className="cart-lines">{Object.entries(cart).map(([id, quantity]) => { const meal = mealById.get(id); if (!meal) return null; return <div key={id} className="cart-line"><div className="cart-line-copy"><strong>{meal.name}</strong><span>{money(meal.price)} each</span></div><div className="quantity-control"><button type="button" aria-label={`Remove one ${meal.name}`} onClick={() => setCart((items) => { const next = { ...items }; if ((next[id] ?? 0) <= 1) delete next[id]; else next[id] = (next[id] ?? 1) - 1; return next; })}><Minus size={13} /></button><span>{quantity}</span><button type="button" aria-label={`Add one ${meal.name}`} onClick={() => setCart((items) => ({ ...items, [id]: Math.min((items[id] ?? 0) + 1, 99) }))}><Plus size={13} /></button></div><strong>{money(meal.price * quantity)}</strong></div>; })}</div>
-              <div className="cart-costs"><div><span>Meals</span><strong>{money(cartSummary.totalCents / 100)}</strong></div>{fulfillment === "delivery" && <div><span>Delivery fee{app.deliveryArea ? ` · ${app.deliveryArea}` : ""}</span><strong>{app.deliveryArea ? money(app.deliveryFee) : "Select area"}</strong></div>}<div className="cart-total"><span>Order total</span><strong>{money(cartTotalCents / 100)}{fulfillment === "delivery" && !app.deliveryArea ? " + delivery" : ""}</strong></div></div>
-              <p className="payment-note"><CircleDollarSign size={17} />Cash on delivery. {fulfillment === "delivery" ? app.deliveryArea ? `The ${money(app.deliveryFee)} delivery fee is included.` : "Choose an area to calculate your delivery charge." : "Collection has no delivery charge."}</p>
+              <div className="cart-costs"><div><span>Meals</span><strong>{money(cartSummary.totalCents / 100)}</strong></div>{fulfillment === "delivery" && <div><span>Delivery fee{app.deliveryQuote ? ` · ${formatKilometres(app.deliveryQuote.distanceMeters)}` : ""}</span><strong>{app.deliveryQuote ? money(app.deliveryFee) : "Enter address"}</strong></div>}<div className="cart-total"><span>Order total</span><strong>{money(cartTotalCents / 100)}{fulfillment === "delivery" && !app.deliveryQuote ? " + delivery" : ""}</strong></div></div>
+              {app.onlinePaymentsAvailable && <div className="checkout-fulfillment" role="group" aria-label="Payment method"><button type="button" aria-pressed={app.paymentProvider === "cash_on_delivery"} className={app.paymentProvider === "cash_on_delivery" ? "checkout-choice active" : "checkout-choice"} onClick={() => app.setPaymentProvider("cash_on_delivery")}><CircleDollarSign size={17} /><span>Pay cash</span></button><button type="button" aria-pressed={app.paymentProvider === "yoco"} className={app.paymentProvider === "yoco" ? "checkout-choice active" : "checkout-choice"} onClick={() => app.setPaymentProvider("yoco")}><CreditCard size={17} /><span>Pay online</span></button></div>}
+              <p className="payment-note"><CircleDollarSign size={17} />{app.onlinePaymentsAvailable && app.paymentProvider === "yoco" ? "Pay securely online with Yoco after placing your order." : fulfillment === "delivery" ? "Cash on delivery." : "Pay in cash when collecting."} {fulfillment === "delivery" ? "Delivery is R9 per km from the restaurant." : "Collection has no delivery charge."}</p>
               <form className="stacked-form checkout-form" onSubmit={handleCheckout}>
                 <label>Name for the order<Input name="recipientName" autoComplete="name" maxLength={100} defaultValue={person?.displayName ?? ""} required placeholder="Full name" /></label>
                 <label>Contact number<Input name="recipientPhone" autoComplete="tel" type="tel" maxLength={32} defaultValue={person?.phone ?? ""} required placeholder="Phone number" /></label>
-                {fulfillment === "delivery" && <><DeliveryAddress address={app.deliveryAddress} onAddress={app.setDeliveryAddress} area={app.deliveryArea} onArea={app.setDeliveryArea} zones={app.deliveryZones} loading={app.deliveryZonesQuery.isPending} failed={app.deliveryZonesQuery.isError} onRetry={() => void app.deliveryZonesQuery.refetch()} /><label>Delivery notes <span className="optional-label">(optional)</span><Textarea name="deliveryInstructions" maxLength={1000} rows={2} placeholder="Gate code, directions, or a note for the driver" /></label></>}
+                {fulfillment === "delivery" && <><DeliveryAddress address={app.deliveryAddress} onAddress={app.setDeliveryAddress} quote={app.deliveryQuote} onQuote={app.setDeliveryQuote} signedIn={!!person} /><label>Delivery notes <span className="optional-label">(optional)</span><Textarea name="deliveryInstructions" maxLength={1000} rows={2} placeholder="Gate code, directions, or a note for the driver" /></label></>}
                 {fulfillment === "delivery" && <p className={app.deliveryError ? "inline-error" : "delivery-help"} role="status">{app.deliveryError || "Delivery fees above R50 require at least R150.00 in meals, excluding delivery."}</p>}
                 {!person && <p className="sign-in-hint">You will sign in or create an account before placing this order.</p>}
                 {error && <p className="inline-error" role="alert">{error}</p>}
-                <Button className="form-submit" type="submit" disabled={busy || !!app.deliveryError}>{person ? "Place order" : "Continue to sign in"}<ArrowRight size={16} /></Button>
+                <Button className="form-submit" type="submit" disabled={busy || (!!person && !!app.deliveryError)}>{!person ? "Continue to sign in" : app.onlinePaymentsAvailable && app.paymentProvider === "yoco" ? "Place order and pay" : "Place order"}<ArrowRight size={16} /></Button>
               </form>
             </>}
           </>}

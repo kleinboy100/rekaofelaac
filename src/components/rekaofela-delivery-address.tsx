@@ -1,39 +1,61 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { useMutation, useQuery } from "@tanstack/react-query";
+import { MapPin } from "lucide-react";
 import { Input } from "@/components/ui/input";
-import { Button } from "@/components/ui/button";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { completeDeliveryAddress, suggestDeliveryZones, type DeliveryZone } from "@/lib/delivery-utils";
 import { money } from "@/components/rekaofela-model";
+import { formatKilometres } from "@/lib/delivery-utils";
+import { AddressSuggestions, callShop, DeliveryQuote, type AddressSuggestion } from "@/lib/shop-api";
 
-export function DeliveryAddress({ address, onAddress, area, onArea, zones, loading, failed, onRetry }: {
-  address: string; onAddress: (value: string) => void; area: string; onArea: (value: string) => void;
-  zones: DeliveryZone[]; loading: boolean; failed: boolean; onRetry: () => void;
+export function DeliveryAddress({ address, onAddress, quote, onQuote, signedIn }: {
+  address: string; onAddress: (value: string) => void;
+  quote: DeliveryQuote | null; onQuote: (quote: DeliveryQuote | null) => void; signedIn: boolean;
 }) {
   const [focused, setFocused] = useState(false);
-  const suggestions = suggestDeliveryZones(zones, address);
-  function chooseArea(name: string) {
-    onArea(name);
-    const zone = zones.find((row) => row.name === name);
-    if (zone) onAddress(completeDeliveryAddress(address, zone));
+  const [term, setTerm] = useState("");
+  useEffect(() => {
+    const timer = window.setTimeout(() => setTerm(address.trim()), 350);
+    return () => window.clearTimeout(timer);
+  }, [address]);
+  const searching = signedIn && !quote && term.length >= 3;
+  const suggestions = useQuery({
+    queryKey: ["address-search", term],
+    queryFn: async () => AddressSuggestions.parse(await callShop(`address-search?q=${encodeURIComponent(term)}`)).suggestions,
+    enabled: searching,
+    staleTime: 300000,
+    retry: false,
+  });
+  const pricing = useMutation({
+    mutationFn: async (suggestion: AddressSuggestion) => DeliveryQuote.parse(await callShop("delivery-quote", {
+      address: suggestion.label, longitude: suggestion.longitude, latitude: suggestion.latitude,
+    })),
+    onSuccess: (result) => onQuote(result),
+  });
+  function choose(suggestion: AddressSuggestion) {
+    onAddress(suggestion.label);
     setFocused(false);
+    pricing.mutate(suggestion);
   }
+  const rows = searching ? suggestions.data ?? [] : [];
   return <div className="delivery-address-fields" onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget)) setFocused(false); }}>
     <label htmlFor="delivery-address">Delivery address</label>
-    <Input id="delivery-address" name="deliveryAddress" autoComplete="street-address" value={address}
-      onChange={(event) => { onAddress(event.target.value); onArea(""); setFocused(true); }}
-      onFocus={() => setFocused(true)}
-      maxLength={500} required placeholder="Street number, street and area" aria-describedby="delivery-address-help" />
-    {focused && address.trim().length >= 2 && suggestions.length > 0 && <div className="delivery-suggestions" aria-label="Delivery address suggestions">
-      {suggestions.map((zone) => <button key={zone.name} type="button" onMouseDown={(event) => event.preventDefault()} onClick={() => chooseArea(zone.name)}>
-        <span>{zone.name}</span><strong>{money(zone.fee)}</strong>
+    <Input id="delivery-address" name="deliveryAddress" autoComplete="off" value={address}
+      onChange={(event) => { onAddress(event.target.value); onQuote(null); pricing.reset(); setFocused(true); }}
+      onFocus={() => setFocused(true)} maxLength={500} required
+      placeholder="Start typing your street address" aria-describedby="delivery-address-help" />
+    {focused && rows.length > 0 && <div className="delivery-suggestions" aria-label="Address suggestions">
+      {rows.map((suggestion) => <button key={`${suggestion.label}-${suggestion.longitude}-${suggestion.latitude}`} type="button"
+        onMouseDown={(event) => event.preventDefault()} onClick={() => choose(suggestion)}>
+        <span><MapPin size={13} aria-hidden="true" /> {suggestion.label}</span>
       </button>)}
     </div>}
-    <p id="delivery-address-help" className="delivery-help">Type your address and choose a suggested area. Include your street and house number. Only the listed areas are available.</p>
-    <label htmlFor="delivery-area">Delivery area</label>
-    <Select value={area} onValueChange={chooseArea} disabled={loading || failed}>
-      <SelectTrigger id="delivery-area" aria-label="Delivery area"><SelectValue placeholder={loading ? "Loading areas…" : "Choose your delivery area"} /></SelectTrigger>
-      <SelectContent>{zones.map((zone) => <SelectItem key={zone.name} value={zone.name}>{zone.name} · {money(zone.fee)}</SelectItem>)}</SelectContent>
-    </Select>
-    {failed && <p role="alert" className="inline-error">Delivery areas could not load. <Button type="button" variant="outline" size="sm" onClick={onRetry}>Retry areas</Button></p>}
+    {!signedIn && <p id="delivery-address-help" className="delivery-help">Sign in to look up your address and see the delivery price.</p>}
+    {signedIn && !quote && <p id="delivery-address-help" className="delivery-help" role="status">
+      {pricing.isPending ? "Working out your delivery distance…"
+        : suggestions.isFetching ? "Looking up addresses…"
+        : searching && suggestions.isSuccess && rows.length === 0 ? "No matching address found. Try adding your street name or suburb."
+        : "Type your address and choose it from the list. Delivery is R9 per km from the restaurant."}
+    </p>}
+    {quote && <p id="delivery-address-help" className="delivery-quote" role="status"><MapPin size={14} aria-hidden="true" /> {formatKilometres(quote.distanceMeters)} from the restaurant · delivery {money(quote.fee)}</p>}
+    {(suggestions.isError || pricing.isError) && <p role="alert" className="inline-error">{(pricing.error ?? suggestions.error)?.message}</p>}
   </div>;
 }

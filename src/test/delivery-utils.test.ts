@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { completeDeliveryAddress, deliveryMinimumError, suggestDeliveryZones, orderMessageError } from "@/lib/delivery-utils";
+import { deliveryMinimumError, distanceDeliveryFee, formatKilometres, orderMessageError } from "@/lib/delivery-utils";
 
-describe("Area delivery rules", () => {
+describe("Distance delivery rules", () => {
   it("requires a R150 meal subtotal only when delivery is above R50", () => {
     expect(deliveryMinimumError(14999, 65)).toContain("R150.00");
     expect(deliveryMinimumError(15000, 65)).toBe("");
@@ -13,21 +13,12 @@ describe("Area delivery rules", () => {
     expect(deliveryMinimumError(14900, fee)).not.toBe("");
     expect(deliveryMinimumError(15000, fee)).toBe("");
   });
-  it("completes an area without keeping the unfinished name in the address", () => {
-    const zone = { name: "Flamwood", fee: 35, search_terms: ["flamwood"] };
-    expect(completeDeliveryAddress("12 Main Road, flam", zone)).toBe("12 Main Road, Flamwood");
-    expect(completeDeliveryAddress("Flam", zone)).toBe("Flamwood");
-    expect(completeDeliveryAddress("12 Main Road, Flamwood", zone)).toBe("12 Main Road, Flamwood");
-    expect(completeDeliveryAddress("12 Main Road", zone)).toBe("12 Main Road, Flamwood");
-  });
-  it("suggests supported areas from partial address input, including Khuma", () => {
-    const zones = [
-      { name: "Flamwood", fee: 35, search_terms: ["flamwood"] },
-      { name: "Stilfontein (Town & Khuma turn-off)", fee: 65, search_terms: ["stilfontein", "khuma"] },
-    ];
-    expect(suggestDeliveryZones(zones, "12 Main Street, flam")).toEqual([zones[0]]);
-    expect(suggestDeliveryZones(zones, "Khuma")).toEqual([zones[1]]);
-    expect(suggestDeliveryZones(zones, "unlisted")).toEqual([]);
+  it("charges R9 for every kilometre of driving distance", () => {
+    expect(distanceDeliveryFee(1000)).toBe(9);
+    expect(distanceDeliveryFee(5000)).toBe(45);
+    expect(distanceDeliveryFee(12345)).toBe(111.11);
+    expect(distanceDeliveryFee(0)).toBe(0);
+    expect(formatKilometres(12345)).toBe("12.3 km");
   });
 });
 

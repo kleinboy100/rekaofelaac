@@ -13,3 +13,11 @@
   to = "https://rekaofelaac.lovable.app/~oauth/:splat"
   status = 200
   force = true
+
+# Address lookup, delivery pricing and online payments use private keys that only exist on
+# Lovable hosting; forward those calls to the published Lovable app.
+[[redirects]]
+  from = "/api/public/*"
+  to = "https://rekaofelaac.lovable.app/api/public/:splat"
+  status = 200
+  force = true
